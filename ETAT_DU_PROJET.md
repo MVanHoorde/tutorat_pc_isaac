@@ -216,6 +216,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 
 ## Journal
 
+- **28/11/2026** — Signalement du parcours Python (niveau 1, exercice 6.1) : la question 3 dit comment écrire ± sans clavier (le copier, ou écrire `+/-`, déjà accepté par la vérification).
 - **26/11/2026** — Labo de titrage dans Outils (`outils/titrage/`) : labo libre, TP9 pH-métrie, TP10 conductimétrie.
 - **25/11/2026** — Radioactivité : z-score de l'Expérience retiré.
 - **24/11/2026** — Animation « Radioactivité » dans Outils (`outils/radioactivite/`) : bouton t½, courbes gardées, équations de transformation du LNHB.
