@@ -224,6 +224,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 
 ## Journal
 
+- **30/11/2026** — Pointage vidéo, après audit : Δt constant, travail gardé sur la tablette, TP12 fermé jusqu'au 2/12 10 h, étapes Python enchaînées et validables par le professeur, trois niveaux redéfinis, plus de solutions, mesures à côté du programme, questions Q1, Q2…
 - **29/11/2026** — Pointage vidéo dans Outils (`outils/pointage/`) : TP11 et TP12, fenêtre calquée sur Latis Pro, réduction des vidéos lourdes, Python à trois niveaux ; vidéos de secours ouvertes depuis le Tableau de bord (migration 009, à coller avant le 2/12).
 - **28/11/2026** — Signalement du parcours Python (niveau 1, exercice 6.1) : la question 3 dit comment écrire ± sans clavier (le copier, ou écrire `+/-`, déjà accepté par la vérification).
 - **26/11/2026** — Labo de titrage dans Outils (`outils/titrage/`) : labo libre, TP9 pH-métrie, TP10 conductimétrie.

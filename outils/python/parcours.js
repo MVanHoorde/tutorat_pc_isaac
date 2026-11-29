@@ -453,7 +453,7 @@ function creerVerifs(bloc, attendus) {
   // « Question 2 — … » : le préfixe en gras
   function ligne(msg) {
     const li = el('li');
-    const m = msg.match(/^((?:Questions?|Étape|Partie)\s[^—–:]{1,30}?\s*[—–:])\s*(.*)$/s);
+    const m = msg.match(/^((?:(?:Questions?|Étape|Partie)\s[^—–:]{1,30}?|Q\d+)\s*[—–:])\s*(.*)$/s);
     if (m) li.append(el('strong', { text: m[1] }), ' ' + m[2]);
     else li.textContent = msg;
     return li;
@@ -484,7 +484,7 @@ function creerEditeur(bloc) {
   const exo = bloc.closest('.exo');
   const ta = bloc.querySelector('textarea.py-code');
   const sc = bloc.querySelector('script.py-check');
-  const depart = ta ? dedent(ta.value) : '';
+  let depart = ta ? dedent(ta.value) : '';   // modifiable par bloc.ppDefinirDepart (outil de pointage)
   const check = sc ? dedent(sc.textContent) : '';
   const verifs = creerVerifs(bloc, Math.max(1, parseInt(bloc.dataset.attendus, 10) || 1));
   const num = ++numEditeur;
@@ -639,6 +639,12 @@ function creerEditeur(bloc) {
     vue.focus();
   });
   bloc.ppVue = vue;   // utile aux tests et au débogage
+  // Une page peut fixer un nouveau code de départ (étapes enchaînées de l'outil de pointage vidéo) :
+  // il remplace le contenu de l'éditeur et devient la cible de « ↺ Code de départ ».
+  bloc.ppDefinirDepart = (code, remplacer = true) => {
+    depart = String(code);
+    if (remplacer) vue.dispatch({ changes: { from: 0, to: vue.state.doc.length, insert: depart }, effects: poserErreur.of(null) });
+  };
 }
 
 // ---------------------------------------------------------------- console interactive

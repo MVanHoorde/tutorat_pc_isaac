@@ -107,6 +107,26 @@ body.pp.tp{display:block}
 .onglets-tp{display:flex;flex-wrap:wrap;gap:6px;max-width:1180px;margin:14px auto 0;padding:0 20px}
 .onglets-tp a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
 .onglets-tp a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+body.tp-ferme main > section:not(#tpFerme){display:none}
+#bMesures{position:fixed;left:16px;bottom:16px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#panneauMesures{position:fixed;top:0;right:0;bottom:0;z-index:25;width:34vw;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--rule);box-shadow:-6px 0 18px rgba(0,0,0,.12)}
+#panneauMesures .pm-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--rule);background:var(--soft)}
+#panneauMesures .pm-boutons{display:flex;gap:6px;margin-left:auto}
+#panneauMesures .mesures-zone{flex:1;max-height:none;margin:10px;overflow:auto}
+body.split-petit > main,body.split-grand > main{width:auto}
+#panneauMesures table.mes th,#panneauMesures table.mes td{padding:6px 8px}
+body.split-petit > main,body.split-petit > .pp-head,body.split-petit > .onglets-tp{margin-right:34vw}
+body.split-grand #panneauMesures{width:60vw}
+body.split-grand > main,body.split-grand > .pp-head,body.split-grand > .onglets-tp{margin-right:60vw}
+@media (max-width:760px){
+  #panneauMesures,body.split-grand #panneauMesures{top:auto;left:0;width:auto;height:45vh;border-left:0;border-top:1px solid var(--rule)}
+  body.split-grand #panneauMesures{height:70vh}
+  body.split-petit > main,body.split-grand > main,body.split-petit > .pp-head,body.split-grand > .pp-head,body.split-petit > .onglets-tp,body.split-grand > .onglets-tp{margin-right:0}
+  body.split-petit > main{margin-bottom:45vh}
+  body.split-grand > main{margin-bottom:70vh}
+}
+article.etape-py.validee{border-color:var(--ok)}
+.valider-prof{margin:10px 0 0;text-align:right}
 .consigne{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--rule);font-size:15px;min-height:44px}
 .consigne.vise{background:#FFF1E0;border-color:#F0B878;color:#6A3600}
 
@@ -163,9 +183,14 @@ footer.pied{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:13px
   <p class="pp-chapeau" id="chapeauTP">Pointez la chute d'un objet dans l'eau image par image, récupérez les mesures, puis étudiez vitesse, accélération et énergies avec un programme Python à compléter, comme à l'ECE.</p>
   <a class="pp-retour" href="../../index.html#outils">← Résonance</a>
 </header>
-<nav class="onglets-tp" aria-label="Choix du TP"><a href="?tp=11" id="ongletTP11">TP11 · Analyse d'un plongeon</a><a href="?tp=12" id="ongletTP12">TP12 · Chute parabolique</a></nav>
+<nav class="onglets-tp" aria-label="Choix du TP"><a href="?tp=11" id="ongletTP11">TP11 · Analyse d'un plongeon</a><a href="?tp=12" id="ongletTP12">TP12 · Chute parabolique</a><button class="btn petit" type="button" id="bZero" style="margin-left:auto">Repartir de zéro</button></nav>
 
 <main>
+<section class="bloc" id="tpFerme" hidden>
+  <h2>Le TP12 n'est pas encore ouvert</h2>
+  <p class="intro">Il s'ouvrira le mercredi 2 décembre à 10 h, à la fin de la séance du TP11. Pour l'instant, travaillez sur le TP11.</p>
+  <div class="rangee"><a class="btn prim" href="?tp=11">← TP11 · Analyse d'un plongeon</a><button class="btn" id="bCodeTP12" type="button">Code du professeur…</button></div>
+</section>
 
 <!-- ============================================================ 1-3 : vidéo, étalonnage, pointage -->
 <section class="bloc" id="atelier" aria-labelledby="t-atelier">
@@ -295,8 +320,13 @@ footer.pied{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:13px
 <!-- ============================================================ 5 : Python -->
 <section class="bloc" id="python" aria-labelledby="t-python">
   <h2 id="t-python"><span class="n">3</span> Le Python du TP</h2>
-  <p class="intro">Comme à l'ECE, les programmes sont déjà écrits en grande partie : vous complétez les lignes marquées <code>……</code>. Les listes de mesures, c'est vous qui les remplissez, en recopiant votre tableau. Python tourne dans la tablette ; rien n'est envoyé.</p>
-  <p class="intro"><b>Étape 5 – Choisir son niveau.</b> D'abord un court test (8 questions) pour choisir le niveau de code qui vous convient. Le niveau le plus simple est déjà celui attendu à l'ECE ; deux niveaux plus exigeants permettent de s'entraîner davantage.</p>
+  <p class="intro" data-tp="12" hidden>Le programme se construit étape par étape ; toutes les étapes sont visibles, pour travailler les notions à l'avance. Quand une étape est validée, la suivante reprend votre code (si vous ne l'avez pas déjà modifiée). Les mesures, c'est vous qui les recopiez, à la main, depuis le tableau. <b>Le jour du TP, l'outil repart de zéro</b> : vos essais faits avant sont effacés de la tablette.</p>
+  <p class="intro" data-tp="11">Le programme se construit étape par étape. Une étape s'ouvre quand la précédente est validée : par la vérification automatique, ou par votre professeur. Elle reprend alors votre code, et la nouvelle partie est à la suite. Les mesures, c'est vous qui les recopiez, à la main, depuis le tableau. Python tourne dans la tablette ; rien n'est envoyé.</p>
+  <div class="info" data-tp="11"><h4>Pas de panique</h4><ul>
+    <li>Le TP peut prendre plus de temps que la séance : c'est prévu. Votre travail est gardé sur cette tablette, même si la page se ferme ; vous le retrouverez en revenant plus tard, au CDI ou chez vous.</li>
+    <li>Bloqué ? Le bouton 💡 <b>Aide</b> donne une piste, puis appelez votre professeur : il a une fiche d'aide à vous donner et peut valider une étape.</li>
+  </ul></div>
+  <p class="intro"><b>Étape 5 – Choisir son niveau.</b> D'abord un court test (8 questions) pour choisir le niveau qui vous convient : <b>ECE</b> (le programme est donné, vous complétez mesures et formules : c'est le niveau de l'épreuve), <b>confirmé</b> (vous écrivez aussi les tracés) ou <b>au-delà du programme</b> (vous écrivez tout).</p>
 
   <div class="test" id="test">
     <div id="testAccueil">
@@ -309,39 +339,30 @@ footer.pied{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:13px
 
   <div id="zonePython" hidden>
     <div class="pp-statut" aria-live="polite"></div>
-    <details class="mesures-py" open>
-      <summary>Vos mesures (point décimal, comme en Python)</summary>
-      <div class="mesures-zone" id="tablePy"></div>
-    </details>
+    <p class="note">Les mesures du pointage s'affichent à côté du programme : bouton <b>📋 Mesures</b>, en bas à gauche de l'écran.</p>
 
-    <!-- ================================================ NIVEAU ECE -->
+    <!-- ÉTAPES PYTHON : début (généré par sources/etapes.py) -->
     <div class="niveau ece" id="niv-ece" hidden>
-      <p class="entete-niv"><b>Niveau ECE.</b> Listes et boucles <code>for</code>, comme dans les sujets d'ECE : le programme est presque complet, vous écrivez les formules. C'est le niveau attendu le jour de l'épreuve.</p>
-      <div data-tp="11">
-
-      <article class="exo" id="tp-ece-a">
-        <h3><span class="num">A</span> Étape 6 – La position (questions 3 à 5)</h3>
+      <p class="entete-niv"><b>Niveau ECE.</b> Le programme est donné : vous complétez les « …… » (mesures, formules). C'est le niveau attendu le jour de l'épreuve.</p>
+      <div data-tp="11" hidden>
+      <article class="exo etape-py" id="tp11-ece-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La position (Q3 à Q5)</h3>
         <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
-        <ol class="questions">
-          <li>Compléter <code>dt</code> (votre réponse à la question 3, en s) et la liste <code>y</code> : vos positions verticales, dans l'ordre, point décimal, une virgule entre deux valeurs.</li>
-          <li>Exécuter. Votre hypothèse de la question 1 est-elle confirmée ? Regardez l'écart entre deux positions successives, avant et après l'entrée dans l'eau.</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Pour 30 images par seconde, en pointant chaque image : dt = 1/30 s, soit <code>dt = 0.0333</code> (ou directement <code>dt = 1 / 30</code>).</li>
-          <li>Une liste s'écrit entre crochets : <code>y = [0.251, 0.249, 0.236]</code>, avec toutes vos valeurs.</li>
-        </ol></div>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3) et la liste <code>y</code> : les valeurs de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Votre hypothèse de Q1 est-elle confirmée ? Regardez l'écart entre deux positions successives, avant et après l'entrée dans l'eau.</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Une liste s'écrit entre crochets, les valeurs séparées par des virgules, avec un point décimal.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
           <textarea class="py-code">import matplotlib.pyplot as plt
 
-# Mesures du pointage, recopiées du tableau
-dt = ……        # durée entre deux positions successives, en s (question 3)
-y = [……]       # positions verticales, en m
+# Mesures du pointage, recopiées à la main depuis le tableau (point décimal)
+dt = ……        # durée entre deux positions successives, en s (Q3)
+y = [……]       # positions verticales (Mouvement Y), en m
 
-# dates : 0, dt, 2 dt… (une date par position)
+# Dates : 0, dt, 2 dt…
 t = []
 for i in range(len(y)):
     t.append(i * dt)
 
+# Graphique y = f(t)
 plt.plot(t, y, 'b+')
 plt.xlabel('t (s)')
 plt.ylabel('y (m)')
@@ -350,58 +371,66 @@ plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
 _g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-try:
-    _y = [float(_v) for _v in _g.get('y')]
-except Exception:
-    _y = []
-if not isinstance(_dt, (int, float)) or _dt <= 0:
-    indice("dt : un nombre positif, en secondes, avec un point décimal.")
-elif _dt > 0.5:
-    indice("dt semble trop grand : c'est la durée entre deux images pointées, une fraction de seconde.")
-elif len(_y) < 5:
-    indice("La liste y doit contenir toutes vos positions (au moins 5), séparées par des virgules.")
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y = _liste('y')
+if not _dt_ok:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _y is None or len(_y) < 5:
+    indice("La liste y doit contenir toutes vos positions (au moins 5).")
 else:
     ok("Mesures — dt et la liste y sont remplis.")
-    try:
-        if any(len(_k.get_xdata()) == len(_y) for _k in _figure.axes[0].get_lines()):
-            ok("Question 4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
-    except Exception:
-        pass
+    if _courbes(len(_y)):
+        ok("Q4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
+    else:
+        indice("Le graphique doit montrer toutes les positions y en fonction des dates t.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-
-      <article class="exo" id="tp-ece-b">
-        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+      <article class="exo etape-py" id="tp11-ece-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
         <p class="contexte">Méthode la plus simple : la vitesse entre deux positions successives est la variation de position divisée par la durée qui les sépare. Même idée pour l'accélération, à partir des vitesses.</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code> et <code>y</code> de la partie A : sélectionnez ces deux lignes dans votre code A, copiez, puis collez ici.</li>
-          <li>Compléter le calcul de <code>vy</code> (question 6), exécuter et observer la courbe (question 7).</li>
-          <li>Compléter le calcul de <code>ay</code>, puis la conversion de |a| maximale en g (question 8).</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><i>v</i><sub>y</sub> ≈ (<i>y</i><sub>i+1</sub> − <i>y</i><sub>i</sub>) / Δ<i>t</i> : en Python, <code>(y[i + 1] - y[i]) / dt</code>.</li>
-          <li>Pour l'accélération, remplacez <code>y</code> par <code>vy</code> dans la formule de la vitesse.</li>
-          <li>Une accélération en g : on la divise par <code>g</code>.</li>
-        </ol></div>
+        <ol class="questions"><li>Compléter le calcul de <code>vy</code> (Q6), exécuter et observer la courbe (Q7).</li><li>Compléter le calcul de <code>ay</code>, puis la conversion de |a| maximale en g (Q8).</li></ol>
+        <div class="aide"><ol><li>Vitesse : variation de position entre deux images, divisée par la durée qui les sépare.</li><li>Accélération : la même idée, appliquée à la vitesse.</li><li>Une accélération en g : combien de fois g = 9,81 m/s² ?</li></ol></div>
         <div class="py" data-mode="script" data-attendus="3">
-          <textarea class="py-code">import matplotlib.pyplot as plt
-
-# Recopiez ici dt et y de la partie A
-dt = ……
-y = [……]
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
 g = 9.81       # intensité de la pesanteur, en m/s²
 
-t = []
-for i in range(len(y)):
-    t.append(i * dt)
-
-# question 6 : vitesse verticale, entre deux positions successives
+# Vitesse verticale, entre deux positions successives (Q6)
 vy = []
 for i in range(len(y) - 1):
-    vy.append(……)      # à compléter avec y[i + 1], y[i] et dt
-tv = t[:-1]            # une date de moins que de positions
+    vy.append(……)
+tv = t[:-1]    # une date de moins que de positions
 
 plt.plot(tv, vy, 'r+')
 plt.xlabel('t (s)')
@@ -410,10 +439,10 @@ plt.title('Vitesse verticale')
 plt.grid()
 plt.show()
 
-# question 8 : accélération verticale, même méthode appliquée à la vitesse
+# Accélération verticale : même méthode, appliquée à la vitesse
 ay = []
 for i in range(len(vy) - 1):
-    ay.append(……)      # à compléter
+    ay.append(……)
 ta = tv[:-1]
 
 plt.plot(ta, ay, 'g+')
@@ -423,14 +452,13 @@ plt.title('Accélération verticale')
 plt.grid()
 plt.show()
 
-# plus grande valeur absolue de l'accélération
+# Plus grande valeur absolue de l'accélération (Q8)
 amax = 0
 for a in ay:
-    if abs(a) > amax:
+    if abs(a) &gt; amax:
         amax = abs(a)
 print('|a| maximale :', round(amax, 1), 'm/s², soit', round(……, 1), 'g')</textarea>
           <script type="text/x-python" class="py-check">
-import re as _re
 _g = globals()
 def _liste(_n):
     try:
@@ -438,69 +466,64 @@ def _liste(_n):
     except Exception:
         return None
 def _proche(_a, _b):
-    return _a is not None and len(_a) == len(_b) and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-_y, _vy, _ay = _liste('y'), _liste('vy'), _liste('ay')
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-if not _y or not isinstance(_dt, (int, float)) or _dt <= 0 or len(_y) < 5:
-    indice("Recopiez d'abord dt et la liste y de la partie A.")
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _ay = _liste('y'), _liste('vy'), _liste('ay')
+if not _dt_ok or not _y:
+    indice("Les mesures dt et y de l'étape précédente ont disparu : revenez au code de départ.")
+elif not _derivee_ok(_vy, _y, _dt):
+    indice("Q6 : vy n'est pas encore juste. Variation de position divisée par la durée, dans le bon ordre : la position suivante moins la position actuelle.")
 else:
-    _v1 = [(_y[_i + 1] - _y[_i]) / _dt for _i in range(len(_y) - 1)]
-    _v2 = [(_y[_i + 1] - _y[_i - 1]) / (2 * _dt) for _i in range(1, len(_y) - 1)]
-    _bv = _v1 if _proche(_vy, _v1) else (_v2 if _proche(_vy, _v2) else None)
-    if _bv is None:
-        if _vy is not None and _proche(_vy, [-_v for _v in _v1]):
-            indice("Question 6 : dans cet ordre, la position suivante moins la position actuelle : y[i + 1] - y[i].")
-        else:
-            indice("Question 6 : vitesse = variation de position / durée, soit (y[i + 1] - y[i]) / dt.")
+    ok("Q6 — vy est calculée.")
+    if not _derivee_ok(_ay, _vy, _dt):
+        indice("Q8 : ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vy.")
     else:
-        ok("Question 6 — vy est calculée entre chaque paire de positions successives.")
-        _a1 = [(_bv[_i + 1] - _bv[_i]) / _dt for _i in range(len(_bv) - 1)]
-        _a2 = [(_bv[_i + 1] - _bv[_i - 1]) / (2 * _dt) for _i in range(1, len(_bv) - 1)]
-        if _proche(_ay, _a1) or _proche(_ay, _a2):
-            ok("Question 8 — ay est calculée à partir de vy.")
-            _am = max(abs(_a) for _a in _ay) / 9.81
-            _nb = [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
-            if any(abs(_v - _am) <= 0.06 + 0.01 * _am for _v in _nb):
-                ok("Question 8 — |a| maximale est convertie en g.")
-            else:
-                indice("Question 8 : une accélération en g, c'est l'accélération divisée par g = 9,81 m/s² : amax / g.")
+        ok("Q8 — ay est calculée.")
+        _am = max(abs(_a) for _a in _ay) / 9.81
+        if any(abs(_v - _am) <= 0.06 + 0.01 * _am for _v in _nombres()):
+            ok("Q8 — |a| maximale est affichée en g.")
         else:
-            indice("Question 8 : même méthode que pour la vitesse, appliquée à vy : (vy[i + 1] - vy[i]) / dt.")
+            indice("Q8 : affichez aussi |a| maximale en g, c'est-à-dire comparée à g = 9,81 m/s².")
           </script>
         </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">vy.append((y[i + 1] - y[i]) / dt)
-ay.append((vy[i + 1] - vy[i]) / dt)
-print('|a| maximale :', round(amax, 1), 'm/s², soit', round(amax / g, 1), 'g')</pre>
-        </details>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-
-      <article class="exo" id="tp-ece-c">
-        <h3><span class="num">C</span> Étape 8 – Les énergies (questions 10 à 12)</h3>
+      <article class="exo etape-py" id="tp11-ece-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
         <details class="rappel"><summary>Rappel de cours — Énergies</summary>
           <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
           <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
           <p>Les énergies s'expriment en joules (J). <i>E</i><sub>pp</sub> = 0 à l'origine choisie (la surface de l'eau, par exemple).</p>
         </details>
-        <ol class="questions">
-          <li>Recopier <code>dt</code> et <code>y</code> de la partie A, puis le calcul de <code>vy</code> et <code>tv</code> de la partie B, à la place de la ligne <code>……</code>. Indiquer la masse <code>m</code> de l'objet, en kg.</li>
-          <li>Compléter les formules de <code>Ec</code> et <code>Epp</code>, exécuter. L'énergie mécanique est-elle conservée avant l'entrée dans l'eau ? Après (question 11) ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Une masse de 15 g s'écrit <code>m = 0.015</code> : en kg.</li>
-          <li>Le carré s'écrit <code>**</code> : <code>0.5 * m * vy[i] ** 2</code>.</li>
-          <li><i>E</i><sub>pp</sub> à la même date que <code>vy[i]</code> : <code>m * g * y[i]</code>.</li>
-        </ol></div>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la figurine, en kg (pesée, étape 8.1 de la fiche).</li><li>Compléter les énergies cinétique et potentielle de pesanteur, exécuter. L'énergie mécanique est-elle conservée avant l'entrée dans l'eau ? Après (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le rappel de cours donne les deux formules ; le carré s'écrit ** en Python.</li><li>L'énergie potentielle se calcule avec la position à la même date que la vitesse.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import matplotlib.pyplot as plt
+          <textarea class="py-code">
+# ---------- Étape 8 : énergies ----------
+m = ……         # masse de la figurine, en kg
 
-# Recopiez ici dt, y (partie A) et le calcul de vy et tv (partie B)
-……
-
-m = ……         # masse de l'objet, en kg
-g = 9.81       # en N/kg
-
-# question 10 : énergies, en J, aux dates de tv
 Ec = []
 Epp = []
 Em = []
@@ -514,6 +537,7 @@ plt.plot(tv, Epp, 'g+-', label='Epp')
 plt.plot(tv, Em, 'r+-', label='Em')
 plt.xlabel('t (s)')
 plt.ylabel('énergie (J)')
+plt.title('Énergies au cours de la chute')
 plt.legend()
 plt.grid()
 plt.show()</textarea>
@@ -525,98 +549,135 @@ def _liste(_n):
     except Exception:
         return None
 def _proche(_a, _b):
-    return _a is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-9 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-_y, _vy, _Ec, _Epp = _liste('y'), _liste('vy'), _liste('Ec'), _liste('Epp')
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
 _m = _g.get('m')
 if not isinstance(_m, (int, float)) or _m <= 0:
-    indice("m : la masse de l'objet, un nombre positif en kg.")
+    indice("m : la masse de la figurine, un nombre positif.")
 elif _m > 5:
-    indice("m est en kilogrammes : 15 g s'écrit 0.015.")
+    indice("m doit être en kilogrammes.")
 elif not _y or not _vy:
-    indice("Recopiez d'abord y, puis le calcul de vy de la partie B.")
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
 else:
-    _n = len(_vy)
-    if _proche(_Ec, [0.5 * _m * _v ** 2 for _v in _vy]):
-        ok("Question 10 — Ec est calculée.")
+    _n = len(_vy); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * _v ** 2 for _v in _vy])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
+    elif not _okc:
+        indice("Ec n'est pas encore juste : revoyez la formule de l'énergie cinétique dans le rappel de cours.")
+    elif _Epp is not None and _proche([-_v for _v in _Epp], [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        indice("Epp a le mauvais signe : l'axe vertical est-il bien orienté vers le haut au pointage ?")
     else:
-        indice("Ec = ½ m v² : 0.5 * m * vy[i] ** 2.")
-    _d = 1 if len(_y) - _n == 2 else 0
-    if _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
-        ok("Question 10 — Epp est calculée.")
-    elif _proche(_Epp, [-_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
-        indice("Epp = m g y avec un axe vertical vers le haut. Si vous avez pointé avec y vers le bas, changez de signe ou refaites l'axe.")
-    elif _Epp is not None:
-        indice("Epp = m g y : m * g * y[i].")
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
           </script>
         </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">Ec.append(0.5 * m * vy[i] ** 2)
-Epp.append(m * g * y[i])</pre>
-        </details>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-
-      <article class="exo" id="tp-ece-d">
-        <h3><span class="num">D</span> Pour aller plus loin : les vecteurs vitesse (question 13)</h3>
-        <p class="contexte">La chute est verticale : on place tous les points sur l'axe <i>x</i> = 0 et on dessine en chaque point le vecteur vitesse, de coordonnées (0 ; <i>v</i><sub>y</sub>).</p>
-        <div class="info"><h4>Bon à savoir</h4>
-          <p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>scale=10</code>, une vitesse de 10 m/s est représentée par une flèche de 1 m sur le graphique.</p>
-        </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code>, puis le calcul de <code>vy</code> de la partie B.</li>
-          <li>Compléter la coordonnée verticale des flèches, exécuter. Comment évoluent les vecteurs vitesse avant et après l'entrée dans l'eau ?</li>
-        </ol>
+      <article class="exo etape-py" id="tp11-ece-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Pour aller plus loin : les vecteurs vitesse (Q15)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">La chute est verticale : sur une même verticale, les flèches se chevaucheraient. On place donc chaque position à sa date (<i>y</i> en fonction de <i>t</i>) et on dessine en chaque point le vecteur vitesse, vertical, de coordonnées (0 ; <i>v</i><sub>y</sub>).</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=30</code>, une vitesse de 3 m/s est représentée par une flèche de 0,1 m sur l'axe vertical.</p></div>
+        <ol class="questions"><li>Compléter les flèches, exécuter. Comment évoluent les vecteurs vitesse avant et après l'entrée dans l'eau ?</li></ol>
+        <div class="aide"><ol><li>La coordonnée verticale de chaque flèche est la vitesse verticale.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import matplotlib.pyplot as plt
-
-# Recopiez ici dt, y (partie A) et le calcul de vy (partie B)
-……
-
-x = [0] * len(y)      # chute verticale : tous les points sur l'axe x = 0
-
-plt.figure(figsize=(4, 7))
-plt.plot(x, y, 'k+')
-# en chaque position (sauf la dernière), une flèche de coordonnées (0 ; vy)
-plt.quiver(x[:-1], y[:-1], [0] * len(vy), ……, color='blue', angles='xy', scale_units='xy', scale=10)
-plt.axis('equal')
+          <textarea class="py-code">
+# ---------- Pour aller plus loin : vecteurs vitesse ----------
+# chaque position est placée à sa date, pour que les flèches (verticales) ne se chevauchent pas
+plt.figure(figsize=(7, 5))
+plt.plot(t, y, 'k+')
+plt.quiver(t[:-1], y[:-1], [0] * len(vy), ……, color='blue', angles='xy', scale_units='xy', scale=30, width=0.005)
+plt.xlabel('t (s)')
 plt.ylabel('y (m)')
-plt.title('Vecteurs vitesse')
+plt.title('Vecteurs vitesse au cours de la chute')
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-try:
-    _nq = sum(1 for _c in _figure.axes[0].collections if type(_c).__name__ == 'Quiver')
-except Exception:
-    _nq = 0
-if _nq >= 1:
-    ok("Vecteurs — les vecteurs vitesse sont dessinés : décrivez leur longueur au fil de la chute.")
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+if _fleches() >= 1:
+    ok("Q15 — les vecteurs vitesse sont dessinés : décrivez leur longueur au fil de la chute.")
+else:
+    indice("Les flèches se dessinent avec plt.quiver.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-          </div>
+      </div>
       <div data-tp="12" hidden>
-      <article class="exo" id="tp12-ece-a">
-        <h3><span class="num">A</span> Étape 6 – La trajectoire (questions 3 à 5)</h3>
+      <article class="exo etape-py" id="tp12-ece-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La trajectoire (Q3 à Q5)</h3>
         <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
-        <ol class="questions">
-          <li>Compléter <code>dt</code> (votre réponse à la question 3), puis les listes <code>x</code> et <code>y</code> : les valeurs de <i>Mouvement X</i> et de <i>Mouvement Y</i>, recopiées dans l'ordre, point décimal.</li>
-          <li>Exécuter. Quelle est l'allure de la trajectoire (question 5) ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Pour 25 images par seconde, en pointant chaque image : dt = 1/25 s, soit <code>dt = 0.04</code>.</li>
-          <li>Une liste s'écrit entre crochets : <code>x = [0.012, 0.105, 0.198]</code>, avec toutes vos valeurs.</li>
-        </ol></div>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3), puis les listes <code>x</code> et <code>y</code> : les valeurs de <i>Mouvement X</i> et de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Décrire la trajectoire (Q5).</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Les deux listes ont autant de valeurs : une par image pointée.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
           <textarea class="py-code">import matplotlib.pyplot as plt
 
-# Mesures du pointage, recopiées du tableau
-dt = ……        # durée entre deux positions successives, en s (question 3)
+# Mesures du pointage, recopiées à la main depuis le tableau (point décimal)
+dt = ……        # durée entre deux positions successives, en s (Q3)
 x = [……]       # positions horizontales (Mouvement X), en m
 y = [……]       # positions verticales (Mouvement Y), en m
 
-# dates : 0, dt, 2 dt… (une date par position)
+# Dates : 0, dt, 2 dt…
 t = []
 for i in range(len(x)):
     t.append(i * dt)
 
+# Trajectoire y = f(x)
 plt.plot(x, y, 'b+')
 plt.xlabel('x (m)')
 plt.ylabel('y (m)')
@@ -625,7 +686,6 @@ plt.axis('equal')
 plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-
 _g = globals()
 def _liste(_n):
     try:
@@ -638,76 +698,78 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
 
-if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
+_x, _y = _liste('x'), _liste('y')
+if not _dt_ok:
     indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
 elif _x is None or _y is None or len(_x) < 5:
-    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5), séparées par des virgules.")
+    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5).")
 elif len(_x) != len(_y):
-    indice("x contient " + str(len(_x)) + " valeurs et y " + str(len(_y)) + " : il en faut autant, une par image pointée.")
+    indice("x et y n'ont pas le même nombre de valeurs : une par image pointée.")
 else:
     ok("Mesures — dt, x et y sont remplis.")
-    try:
-        if any(len(_k.get_xdata()) == len(_x) for _a in _figure.axes for _k in _a.get_lines()):
-            ok("Question 4 — La trajectoire y = f(x) est tracée : décrivez-la.")
-    except Exception:
-        pass
-
+    if _courbes(len(_x)):
+        ok("Q4 — La trajectoire y = f(x) est tracée : décrivez-la.")
+    else:
+        indice("Le graphique doit montrer toutes les positions : y en fonction de x.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-      <article class="exo" id="tp12-ece-b">
-        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+      <article class="exo etape-py" id="tp12-ece-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
         <p class="contexte">Méthode la plus simple : entre deux positions successives, chaque coordonnée de la vitesse est la variation de la coordonnée de position divisée par la durée qui les sépare.</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code> et <code>y</code> de la partie A : sélectionnez ces lignes dans votre code A, copiez, puis collez ici.</li>
-          <li>Compléter <code>vx</code> et <code>vy</code> (question 6), exécuter : comment évoluent-elles (question 7) ?</li>
-          <li>Compléter <code>ay</code> : sa valeur moyenne est affichée. La comparer à <i>g</i> (question 8).</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><i>v</i><sub>x</sub> ≈ (<i>x</i><sub>i+1</sub> − <i>x</i><sub>i</sub>) / Δ<i>t</i> : en Python, <code>(x[i + 1] - x[i]) / dt</code>. Même chose pour <code>vy</code> avec <code>y</code>.</li>
-          <li>Pour l'accélération, remplacez <code>y</code> par <code>vy</code> dans la formule de la vitesse.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x et y de la partie A
-dt = ……
-x = [……]
-y = [……]
+        <ol class="questions"><li>Compléter <code>vx</code> et <code>vy</code> (Q6), exécuter : comment évolue chaque coordonnée (Q7) ?</li><li>Compléter <code>ax</code> et <code>ay</code> : leurs valeurs moyennes sont affichées. Les comparer à 0 et à <i>g</i> (Q8).</li></ol>
+        <div class="aide"><ol><li>Chaque coordonnée de la vitesse : variation de la coordonnée de position entre deux images, divisée par la durée.</li><li>L'accélération : la même idée, appliquée aux coordonnées de la vitesse.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
 g = 9.81       # en m/s²
 
-t = []
-for i in range(len(x)):
-    t.append(i * dt)
-
-# question 6 : coordonnées de la vitesse, entre deux positions successives
+# Coordonnées de la vitesse, entre deux positions successives (Q6)
 vx = []
 vy = []
 for i in range(len(x) - 1):
-    vx.append(……)      # avec x[i + 1], x[i] et dt
-    vy.append(……)      # avec y[i + 1], y[i] et dt
-tv = t[:-1]            # une date de moins que de positions
+    vx.append(……)
+    vy.append(……)
+tv = t[:-1]    # une date de moins que de positions
 
 plt.plot(tv, vx, 'b+', label='vx')
 plt.plot(tv, vy, 'r+', label='vy')
 plt.xlabel('t (s)')
 plt.ylabel('vitesse (m/s)')
+plt.title('Coordonnées de la vitesse')
 plt.legend()
 plt.grid()
 plt.show()
 
-# question 8 : accélération verticale, même méthode appliquée à vy
+# Coordonnées de l'accélération : même méthode, appliquée à la vitesse (Q8)
+ax = []
 ay = []
-for i in range(len(vy) - 1):
+for i in range(len(vx) - 1):
+    ax.append(……)
     ay.append(……)
-ay_moy = sum(ay) / len(ay)
-print('ay moyenne :', round(ay_moy, 2), 'm/s²')</textarea>
+print('ax moyenne :', round(sum(ax) / len(ax), 2), 'm/s²')
+print('ay moyenne :', round(sum(ay) / len(ay), 2), 'm/s²')</textarea>
           <script type="text/x-python" class="py-check">
-
 _g = globals()
 def _liste(_n):
     try:
@@ -720,60 +782,60 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
 
-_vx, _vy, _ay = _liste('vx'), _liste('vy'), _liste('ay')
-if not _mes:
-    indice("Recopiez d'abord dt, x et y de la partie A.")
+_x, _y, _vx, _vy, _ax, _ay = _liste('x'), _liste('y'), _liste('vx'), _liste('vy'), _liste('ax'), _liste('ay')
+if not _dt_ok or not _x or not _y:
+    indice("Les mesures de l'étape précédente ont disparu : revenez au code de départ.")
+elif not (_derivee_ok(_vx, _x, _dt) and _derivee_ok(_vy, _y, _dt)):
+    indice("Q6 : vx ou vy n'est pas encore juste. Variation de la coordonnée divisée par la durée, la position suivante moins la position actuelle.")
 else:
-    _okx = _proche(_vx, _d1(_x, _dt)) or _proche(_vx, _dc(_x, _dt))
-    _oky = _proche(_vy, _d1(_y, _dt)) or _proche(_vy, _dc(_y, _dt))
-    if _okx and _oky:
-        ok("Question 6 — vx et vy sont calculées.")
-        if _proche(_ay, _d1(_vy, _dt)) or _proche(_ay, _dc(_vy, _dt)):
-            ok("Question 8 — ay est calculée : comparez sa moyenne à g.")
-        else:
-            indice("Question 8 : même méthode que pour la vitesse, appliquée à vy : (vy[i + 1] - vy[i]) / dt.")
-    elif not _okx:
-        indice("Question 6 : vx = (x[i + 1] - x[i]) / dt, la position suivante moins la position actuelle.")
+    ok("Q6 — vx et vy sont calculées.")
+    if _courbes(len(_vx)):
+        ok("Q7 — vx et vy sont tracées : comment évolue chacune ?")
+    if _derivee_ok(_ax, _vx, _dt) and _derivee_ok(_ay, _vy, _dt):
+        ok("Q8 — ax et ay sont calculées : comparez-les à 0 et à g.")
     else:
-        indice("Question 6 : vy = (y[i + 1] - y[i]) / dt.")
-
+        indice("Q8 : ax ou ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vx et vy.")
           </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">vx.append((x[i + 1] - x[i]) / dt)
-vy.append((y[i + 1] - y[i]) / dt)
-ay.append((vy[i + 1] - vy[i]) / dt)</pre>
-        </details>
-      </article>
-      <article class="exo" id="tp12-ece-c">
-        <h3><span class="num">C</span> Étape 8 – Les vecteurs vitesse (question 9)</h3>
-        <div class="info"><h4>Bon à savoir</h4>
-          <p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>scale=10</code>, une vitesse de 10 m/s est représentée par une flèche de 1 m sur le graphique.</p>
         </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, puis le calcul de <code>vx</code> et <code>vy</code> de la partie B.</li>
-          <li>Compléter les coordonnées des flèches, exécuter. Comment évoluent la direction et la longueur des vecteurs vitesse ?</li>
-        </ol>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-ece-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les vecteurs vitesse et accélération (Q9)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=20</code>, 20 m/s font une flèche de 1 m ; avec <code>scale=50</code>, 50 m/s² font une flèche de 1 m.</p></div>
+        <ol class="questions"><li>Compléter les coordonnées des flèches : vitesses en bleu, accélérations en rouge. Exécuter.</li><li>Décrire la direction, le sens et la longueur des vecteurs. Est-ce cohérent avec la deuxième loi de Newton (Q9) ?</li></ol>
+        <div class="aide"><ol><li>Les flèches bleues ont pour coordonnées celles de la vitesse, les rouges celles de l'accélération.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y (partie A) et le calcul de vx et vy (partie B)
-……
-
+          <textarea class="py-code">
+# ---------- Étape 8 : vecteurs vitesse et accélération ----------
 plt.figure(figsize=(7, 5))
 plt.plot(x, y, 'k+')
-# en chaque position (sauf la dernière), le vecteur vitesse de coordonnées (vx ; vy)
-plt.quiver(x[:-1], y[:-1], ……, ……, color='blue', angles='xy', scale_units='xy', scale=10)
+plt.quiver(x[:-1], y[:-1], ……, ……, color='blue', angles='xy', scale_units='xy', scale=20, width=0.004)
+plt.quiver(x[:-2], y[:-2], ……, ……, color='red', angles='xy', scale_units='xy', scale=50, width=0.004)
 plt.axis('equal')
 plt.xlabel('x (m)')
 plt.ylabel('y (m)')
-plt.title('Vecteurs vitesse')
+plt.title('Vecteurs vitesse (bleu) et accélération (rouge)')
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-
 _g = globals()
 def _liste(_n):
     try:
@@ -786,46 +848,50 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
 
-try:
-    _nq = sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
-except Exception:
-    _nq = 0
-if _nq >= 1:
-    ok("Question 9 — les vecteurs vitesse sont dessinés le long de la trajectoire.")
-
+_n = _fleches()
+if _n >= 2:
+    ok("Q9 — vitesses et accélérations sont dessinées : décrivez-les.")
+elif _n == 1:
+    indice("Il manque un des deux jeux de flèches.")
+else:
+    indice("Les flèches se dessinent avec plt.quiver.")
           </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">plt.quiver(x[:-1], y[:-1], vx, vy, color='blue', angles='xy', scale_units='xy', scale=10)</pre>
-        </details>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-      <article class="exo" id="tp12-ece-d">
-        <h3><span class="num">D</span> Étape 9 – Les énergies (questions 10 à 12)</h3>
+      <article class="exo etape-py" id="tp12-ece-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Étape 9 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
         <details class="rappel"><summary>Rappel de cours — Énergies</summary>
-          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
-          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \quad\text{avec}\quad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J).</p>
         </details>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et le calcul de <code>vx</code>, <code>vy</code> et <code>tv</code> (partie B), à la place de la ligne <code>……</code>. Indiquer la masse <code>m</code> de la balle, en kg.</li>
-          <li>Compléter <code>Ec</code> et <code>Epp</code>, exécuter. L'énergie mécanique est-elle conservée (question 11) ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Une balle de tennis de 58 g : <code>m = 0.058</code>.</li>
-          <li>Le carré de la vitesse : <code>vx[i] ** 2 + vy[i] ** 2</code>.</li>
-        </ol></div>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la balle, en kg (pesée, étape 9.1 de la fiche).</li><li>Compléter les énergies, exécuter. L'énergie mécanique est-elle conservée (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le carré de la vitesse est la somme des carrés de ses deux coordonnées.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y (partie A) et le calcul de vx, vy et tv (partie B)
-……
-
+          <textarea class="py-code">
+# ---------- Étape 9 : énergies ----------
 m = ……         # masse de la balle, en kg
-g = 9.81       # en N/kg
 
-# question 10 : énergies, en J, aux dates de tv
 Ec = []
 Epp = []
 Em = []
@@ -839,11 +905,11 @@ plt.plot(tv, Epp, 'g+-', label='Epp')
 plt.plot(tv, Em, 'r+-', label='Em')
 plt.xlabel('t (s)')
 plt.ylabel('énergie (J)')
+plt.title('Énergies au cours du mouvement')
 plt.legend()
 plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-
 _g = globals()
 def _liste(_n):
     try:
@@ -856,912 +922,396 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
 
-_vx, _vy, _Ec, _Epp = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp')
+_y, _vx, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
 _m = _g.get('m')
-if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
-    indice("m : la masse de la balle en kilogrammes (58 g s'écrit 0.058).")
-elif not _mes or not _vx or not _vy:
-    indice("Recopiez d'abord x, y, puis le calcul de vx et vy de la partie B.")
-else:
-    _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
-    if _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)]):
-        ok("Question 10 — Ec est calculée.")
-    else:
-        indice("Ec = ½ m v², avec v² = vx² + vy² : 0.5 * m * (vx[i] ** 2 + vy[i] ** 2).")
-    if _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
-        ok("Question 10 — Epp est calculée.")
-    elif _Epp is not None:
-        indice("Epp = m g y : m * g * y[i], axe vertical vers le haut.")
-
-          </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">Ec.append(0.5 * m * (vx[i] ** 2 + vy[i] ** 2))
-Epp.append(m * g * y[i])</pre>
-        </details>
-      </article>
-      </div>
-    </div>
-
-    <!-- ================================================ NIVEAU CONFIRMÉ -->
-    <div class="niveau confirme" id="niv-confirme" hidden>
-      <p class="entete-niv"><b>Niveau confirmé.</b> Tableaux numpy et tranches (<code>y[1:]</code>, <code>y[:-1]</code>), méthode centrée, vecteurs : vous écrivez davantage de lignes vous-même. Tout reste dans le programme de terminale (parcours Python, niveaux 2 et 3).</p>
-      <div data-tp="11">
-
-      <article class="exo" id="tp-conf-a">
-        <h3><span class="num">A</span> Étape 6 – La position (questions 3 à 5)</h3>
-        <ol class="questions">
-          <li>Compléter <code>dt</code> (question 3) et le tableau <code>y</code> avec vos mesures.</li>
-          <li>Compléter <code>t</code> avec <code>np.arange</code>, puis le tracé de <i>y</i> en fonction de <i>t</i>, points non reliés. Votre hypothèse de la question 1 est-elle confirmée ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><code>np.arange(5)</code> donne <code>[0 1 2 3 4]</code> ; multiplié par <code>dt</code>, il donne les dates.</li>
-          <li><code>len(y)</code> : le nombre de positions, donc de dates.</li>
-          <li><code>plt.plot(t, y, 'b+')</code> : des croix bleues non reliées.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-dt = ……                 # durée entre deux positions, en s (question 3)
-y = np.array([……])      # positions verticales, en m
-t = ……                  # dates 0, dt, 2 dt… : un tableau de même longueur que y
-
-plt.plot(……)            # y en fonction de t, points non reliés
-plt.xlabel('t (s)')
-plt.ylabel('y (m)')
-plt.grid()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-import numpy as _np
-_g = globals()
-_dt = _g.get('dt')
-try:
-    _y = _np.array(_g.get('y'), dtype=float)
-    _t = _np.array(_g.get('t'), dtype=float)
-except Exception:
-    _y = _t = _np.array([])
-if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
-    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
-elif _y.size < 5:
-    indice("Le tableau y doit contenir toutes vos positions (au moins 5).")
-elif _t.shape != _y.shape or not _np.allclose(_t, _np.arange(_y.size) * _dt):
-    indice("t : np.arange(len(y)) * dt, autant de dates que de positions.")
-else:
-    ok("Mesures — dt, y et t sont prêts.")
-    try:
-        if any(len(_k.get_xdata()) == _y.size for _k in _figure.axes[0].get_lines()):
-            ok("Question 4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
-    except Exception:
-        pass
-          </script>
-        </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">t = np.arange(len(y)) * dt
-plt.plot(t, y, 'b+')</pre>
-        </details>
-      </article>
-
-      <article class="exo" id="tp-conf-b">
-        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
-        <div class="retenir"><h4>À retenir</h4>
-          <p>Méthode centrée : la vitesse à la date <i>t</i><sub>i</sub> est estimée avec les positions qui l'encadrent. Avec des tranches, sans boucle :</p>
-          <pre class="code">vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])   # vitesses
-tv = t[1:-1]                               # leurs dates</pre>
-          <p>Il n'y a pas de vitesse à la première ni à la dernière date : deux valeurs de moins que de positions.</p>
-        </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code> et <code>t</code> de la partie A (copier-coller depuis votre code).</li>
-          <li>Compléter <code>vy</code> (méthode centrée) et son tracé (questions 6 et 7).</li>
-          <li>Compléter <code>ay</code>, son tracé, puis <code>amax</code>, la plus grande valeur absolue de l'accélération (question 8).</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Pour <code>vy</code>, adaptez la ligne <code>vx</code> de l'encadré.</li>
-          <li><code>ay</code> : même méthode, appliquée à <code>vy</code> et à ses dates <code>tv</code>.</li>
-          <li><code>np.abs(ay)</code> donne les valeurs absolues, <code>np.max(…)</code> la plus grande.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="3">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, y et t de la partie A
-……
-g = 9.81
-
-# question 6 : vitesse, méthode centrée
-vy = ……
-tv = t[1:-1]
-
-plt.plot(……)            # vy en fonction de tv
-plt.xlabel('t (s)')
-plt.ylabel('vy (m/s)')
-plt.grid()
-plt.show()
-
-# question 8 : accélération, même méthode appliquée à vy
-ay = ……
-ta = tv[1:-1]
-
-plt.plot(……)            # ay en fonction de ta
-plt.xlabel('t (s)')
-plt.ylabel('ay (m/s²)')
-plt.grid()
-plt.show()
-
-amax = ……               # plus grande valeur absolue de ay
-print('|a| maximale :', round(amax, 1), 'm/s², soit', round(amax / g, 1), 'g')</textarea>
-          <script type="text/x-python" class="py-check">
-import numpy as _np
-_g = globals()
-def _tab(_n):
-    try:
-        return _np.array(_g.get(_n), dtype=float)
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _a.shape == _b.shape and _b.size > 0 and _np.allclose(_a, _b, rtol=1e-6, atol=1e-9)
-_y, _t, _vy, _ay = _tab('y'), _tab('t'), _tab('vy'), _tab('ay')
-if _y is None or _t is None or _y.size < 5 or _t.shape != _y.shape:
-    indice("Recopiez d'abord dt, y et t de la partie A.")
-else:
-    _vc = (_y[2:] - _y[:-2]) / (_t[2:] - _t[:-2])
-    _vs = (_y[1:] - _y[:-1]) / (_t[1:] - _t[:-1])
-    if _proche(_vy, _vc) or _proche(_vy, _vs):
-        ok("Question 6 — vy est calculée.")
-        if _proche(_vy, _vs):
-            indice("Question 6 : c'est la méthode entre deux points successifs. Essayez la méthode centrée, avec y[2:] et y[:-2].")
-        _tv = _t[1:-1] if _vy.size == _y.size - 2 else _t[:-1]
-        _ac = (_vy[2:] - _vy[:-2]) / (_tv[2:] - _tv[:-2])
-        _as = (_vy[1:] - _vy[:-1]) / (_tv[1:] - _tv[:-1])
-        if _proche(_ay, _ac) or _proche(_ay, _as):
-            ok("Question 8 — ay est calculée.")
-            _am = _g.get('amax')
-            if isinstance(_am, (int, float, _np.floating)) and abs(float(_am) - _np.max(_np.abs(_ay))) < 1e-9:
-                ok("Question 8 — amax est la plus grande valeur absolue de ay.")
-            else:
-                indice("Question 8 : amax = np.max(np.abs(ay)).")
-        else:
-            indice("Question 8 : appliquez à vy, avec ses dates tv, la même méthode qu'à y.")
-    elif _vy is not None and (_proche(-_vy, _vc) or _proche(-_vy, _vs)):
-        indice("Question 6 : la position la plus tardive en premier : y[2:] - y[:-2].")
-    else:
-        indice("Question 6 : vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2]).")
-          </script>
-        </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2])
-plt.plot(tv, vy, 'r+')
-ay = (vy[2:] - vy[:-2]) / (tv[2:] - tv[:-2])
-plt.plot(ta, ay, 'g+')
-amax = np.max(np.abs(ay))</pre>
-        </details>
-      </article>
-
-      <article class="exo" id="tp-conf-c">
-        <h3><span class="num">C</span> Étape 8 – Les énergies (questions 10 à 12)</h3>
-        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
-          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
-          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
-        </details>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code>, <code>vy</code> et <code>tv</code> de la partie B ; indiquer <code>m</code>.</li>
-          <li>Compléter <code>Ec</code>, <code>Epp</code> et <code>Em</code>, sans boucle : un calcul sur un tableau porte sur toutes ses valeurs.</li>
-          <li>L'énergie mécanique est-elle conservée ? Que devient-elle dans l'eau (questions 11 et 12) ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Les vitesses sont aux dates <code>tv = t[1:-1]</code> : les positions correspondantes sont <code>y[1:-1]</code>.</li>
-          <li><code>Ec = 0.5 * m * vy ** 2</code> calcule toutes les énergies cinétiques d'un coup.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, y, t, vy et tv de la partie B
-……
-
-m = ……          # masse de l'objet, en kg
-g = 9.81
-
-Ec = ……         # énergies cinétiques, en J
-Epp = ……        # énergies potentielles de pesanteur aux dates tv, en J
-Em = ……         # énergies mécaniques, en J
-
-plt.plot(tv, Ec, 'b+-', label='Ec')
-plt.plot(tv, Epp, 'g+-', label='Epp')
-plt.plot(tv, Em, 'r+-', label='Em')
-plt.xlabel('t (s)')
-plt.ylabel('énergie (J)')
-plt.legend()
-plt.grid()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-import numpy as _np
-_g = globals()
-def _tab(_n):
-    try:
-        return _np.array(_g.get(_n), dtype=float)
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _a.shape == _b.shape and _b.size > 0 and _np.allclose(_a, _b, rtol=1e-6, atol=1e-12)
-_y, _vy, _Ec, _Epp, _Em = _tab('y'), _tab('vy'), _tab('Ec'), _tab('Epp'), _tab('Em')
-_m = _g.get('m')
-if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
-    indice("m : la masse de l'objet en kilogrammes (15 g s'écrit 0.015).")
-elif _y is None or _vy is None or _vy.size < 2:
-    indice("Recopiez d'abord y et vy de la partie B.")
-else:
-    _yv = _y[1:-1] if _vy.size == _y.size - 2 else _y[:-1]
-    _okc = _proche(_Ec, 0.5 * _m * _vy ** 2)
-    _okp = _proche(_Epp, _m * 9.81 * _yv)
-    if _okc and _okp:
-        ok("Question 10 — Ec et Epp sont calculées aux dates des vitesses.")
-        if _proche(_Em, _Ec + _Epp):
-            ok("Question 10 — Em = Ec + Epp est tracée : décrivez son évolution.")
-    elif not _okc:
-        indice("Ec = 0.5 * m * vy ** 2.")
-    elif _Epp is not None and _Epp.shape == _yv.shape and _proche(-_Epp, _m * 9.81 * _yv):
-        indice("Epp = m g y avec un axe vers le haut : vérifiez le signe (axe vers le bas au pointage ?).")
-    else:
-        indice("Epp = m * g * y[1:-1] : les positions aux mêmes dates que les vitesses.")
-          </script>
-        </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">Ec = 0.5 * m * vy ** 2
-Epp = m * g * y[1:-1]
-Em = Ec + Epp</pre>
-        </details>
-      </article>
-
-      <article class="exo" id="tp-conf-d">
-        <h3><span class="num">D</span> Pour aller plus loin : vecteurs vitesse et accélération (question 13)</h3>
-        <div class="info"><h4>Au programme de terminale</h4>
-          <p>« Représenter, à l'aide d'un langage de programmation, des vecteurs accélération d'un point lors d'un mouvement. »</p>
-        </div>
-        <div class="info"><h4>Bon à savoir</h4>
-          <p><code>plt.quiver(X, Y, U, V, color='blue', angles='xy', scale_units='xy', scale=10)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>) ; avec <code>scale=10</code>, 10 m/s font une flèche de 1 m. <code>np.zeros(n)</code> : un tableau de <i>n</i> zéros.</p>
-        </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code>, <code>vy</code>, <code>tv</code> et <code>ay</code> de la partie B.</li>
-          <li>Compléter les deux <code>plt.quiver</code> : vitesses en bleu aux points <code>x[1:-1]</code>, <code>y[1:-1]</code> ; accélérations en rouge aux points <code>x[2:-2]</code>, <code>y[2:-2]</code>. Choisir l'échelle des accélérations pour que les flèches restent lisibles.</li>
-          <li>Comparer le sens des vecteurs vitesse et accélération avant puis après l'entrée dans l'eau.</li>
-        </ol>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, y, t, vy, tv et ay de la partie B
-……
-
-x = np.zeros(len(y))    # chute verticale : tous les points sur l'axe x = 0
-
-plt.figure(figsize=(5, 8))
-plt.plot(x, y, 'k+', label='positions')
-plt.quiver(……)          # vecteurs vitesse, en bleu
-plt.quiver(……)          # vecteurs accélération, en rouge
-plt.axis('equal')
-plt.ylabel('y (m)')
-plt.legend()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-try:
-    _q = [_c for _c in _figure.axes[0].collections if type(_c).__name__ == 'Quiver']
-except Exception:
-    _q = []
-if len(_q) >= 1:
-    ok("Vecteurs — un premier jeu de flèches est dessiné.")
-if len(_q) >= 2:
-    ok("Vecteurs — vitesses et accélérations sont dessinées : comparez leurs sens.")
-elif len(_q) == 1:
-    indice("Il manque le second plt.quiver.")
-          </script>
-        </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">plt.quiver(x[1:-1], y[1:-1], np.zeros(len(vy)), vy, color='blue', angles='xy', scale_units='xy', scale=10)
-plt.quiver(x[2:-2], y[2:-2], np.zeros(len(ay)), ay, color='red', angles='xy', scale_units='xy', scale=300)</pre>
-          <p>L'échelle des accélérations dépend de vos mesures : on la choisit pour que la plus grande flèche reste sur le graphique.</p>
-        </details>
-      </article>
-          </div>
-      <div data-tp="12" hidden>
-      <article class="exo" id="tp12-conf-a">
-        <h3><span class="num">A</span> Étape 6 – La trajectoire (questions 3 à 5)</h3>
-        <ol class="questions">
-          <li>Compléter <code>dt</code> (question 3) et les tableaux <code>x</code> et <code>y</code> avec vos mesures.</li>
-          <li>Compléter <code>t</code> avec <code>np.arange</code>, puis le tracé de la trajectoire <i>y</i> = f(<i>x</i>), points non reliés.</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><code>np.arange(len(x)) * dt</code> donne les dates 0, dt, 2 dt…</li>
-          <li><code>plt.plot(x, y, 'b+')</code> : <i>y</i> en fonction de <i>x</i>.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-dt = ……                 # durée entre deux positions, en s (question 3)
-x = np.array([……])      # positions horizontales, en m
-y = np.array([……])      # positions verticales, en m
-t = ……                  # dates 0, dt, 2 dt… : un tableau de même longueur que x
-
-plt.plot(……)            # trajectoire y = f(x), points non reliés
-plt.axis('equal')
-plt.xlabel('x (m)')
-plt.ylabel('y (m)')
-plt.grid()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-
-_g = globals()
-def _liste(_n):
-    try:
-        return [float(_v) for _v in _g.get(_n)]
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-def _d1(_f, _dt):
-    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
-def _dc(_f, _dt):
-    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
-_dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
-    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
-elif _x is None or _y is None or len(_x) < 5:
-    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5), séparées par des virgules.")
-elif len(_x) != len(_y):
-    indice("x contient " + str(len(_x)) + " valeurs et y " + str(len(_y)) + " : il en faut autant, une par image pointée.")
-else:
-    ok("Mesures — dt, x et y sont remplis.")
-    try:
-        if any(len(_k.get_xdata()) == len(_x) for _a in _figure.axes for _k in _a.get_lines()):
-            ok("Question 4 — La trajectoire y = f(x) est tracée : décrivez-la.")
-    except Exception:
-        pass
-
-try:
-    import numpy as _np
-    if _mes and not _np.allclose(_np.asarray(_g.get('t'), dtype=float), _np.arange(len(_x)) * _dt):
-        indice("t : np.arange(len(x)) * dt, autant de dates que de positions.")
-except Exception:
-    pass
-
-          </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">t = np.arange(len(x)) * dt
-plt.plot(x, y, 'b+')</pre>
-        </details>
-      </article>
-      <article class="exo" id="tp12-conf-b">
-        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
-        <div class="retenir"><h4>À retenir</h4>
-          <p>Méthode centrée, avec des tranches : <code>vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])</code>, aux dates <code>tv = t[1:-1]</code>.</p>
-          <p><code>np.polyfit(X, Y, 1)</code> renvoie [<i>a</i>, <i>b</i>], coefficients de la droite <i>Y</i> = <i>a X</i> + <i>b</i> la plus proche des points.</p>
-        </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et <code>t</code> de la partie A.</li>
-          <li>Compléter <code>vx</code> et <code>vy</code> par la méthode centrée (question 6), puis leurs tracés (question 7).</li>
-          <li>Compléter <code>a</code>, le coefficient directeur de la droite qui modélise <i>v</i><sub>y</sub>(<i>t</i>). Le comparer à <i>g</i> (question 8).</li>
-        </ol>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y et t de la partie A
-……
-g = 9.81
-
-# question 6 : vitesse, méthode centrée
-vx = ……
-vy = ……
-tv = t[1:-1]
-
-plt.plot(……)            # vx en fonction de tv
-plt.plot(……)            # vy en fonction de tv
-plt.xlabel('t (s)')
-plt.ylabel('vitesse (m/s)')
-plt.grid()
-plt.show()
-
-# question 8 : modélisation de vy(t) par une droite
-a = ……                  # coefficient directeur (np.polyfit)
-print('coefficient directeur de vy(t) :', round(a, 2), 'm/s²')</textarea>
-          <script type="text/x-python" class="py-check">
-
-_g = globals()
-def _liste(_n):
-    try:
-        return [float(_v) for _v in _g.get(_n)]
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-def _d1(_f, _dt):
-    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
-def _dc(_f, _dt):
-    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
-_dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-import numpy as _np
-_vx, _vy = _liste('vx'), _liste('vy')
-if not _mes:
-    indice("Recopiez d'abord dt, x, y et t de la partie A.")
-elif (_proche(_vx, _dc(_x, _dt)) or _proche(_vx, _d1(_x, _dt))) and (_proche(_vy, _dc(_y, _dt)) or _proche(_vy, _d1(_y, _dt))):
-    ok("Question 6 — vx et vy sont calculées.")
-    _tv = _np.arange(len(_x))[1:-1] * _dt if len(_vy) == len(_y) - 2 else _np.arange(len(_x))[:-1] * _dt
-    _a = _g.get('a')
-    try:
-        if abs(float(_a) - _np.polyfit(_tv, _vy, 1)[0]) < 1e-6:
-            ok("Question 8 — a est le coefficient directeur de vy(t) : comparez-le à g.")
-        else:
-            indice("Question 8 : a = np.polyfit(tv, vy, 1)[0].")
-    except Exception:
-        indice("Question 8 : a = np.polyfit(tv, vy, 1)[0].")
-else:
-    indice("Question 6 : vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2]), et de même pour vy.")
-
-          </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])
-vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2])
-plt.plot(tv, vx, 'b+')
-plt.plot(tv, vy, 'r+')
-a = np.polyfit(tv, vy, 1)[0]</pre>
-        </details>
-      </article>
-      <article class="exo" id="tp12-conf-c">
-        <h3><span class="num">C</span> Étape 8 – Vecteurs vitesse et accélération (question 9)</h3>
-        <div class="info"><h4>Au programme de terminale</h4>
-          <p>« Représenter, à l'aide d'un langage de programmation, des vecteurs accélération d'un point lors d'un mouvement. »</p>
-        </div>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code>, <code>vx</code>, <code>vy</code> et <code>tv</code> de la partie B.</li>
-          <li>Compléter <code>ax</code> et <code>ay</code> (méthode centrée appliquée aux vitesses), puis les deux <code>plt.quiver</code> : vitesses en bleu aux points <code>x[1:-1]</code>, <code>y[1:-1]</code>, accélérations en rouge aux points <code>x[2:-2]</code>, <code>y[2:-2]</code>.</li>
-          <li>Que dire de la direction, du sens et de la longueur des vecteurs accélération ?</li>
-        </ol>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y, t, vx, vy et tv de la partie B
-……
-
-ax = ……                 # accélération, aux dates tv[1:-1]
-ay = ……
-
-plt.figure(figsize=(7, 5))
-plt.plot(x, y, 'k+')
-plt.quiver(……)          # vecteurs vitesse, en bleu (scale=10)
-plt.quiver(……)          # vecteurs accélération, en rouge (scale=50)
-plt.axis('equal')
-plt.xlabel('x (m)')
-plt.ylabel('y (m)')
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-
-_g = globals()
-def _liste(_n):
-    try:
-        return [float(_v) for _v in _g.get(_n)]
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-def _d1(_f, _dt):
-    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
-def _dc(_f, _dt):
-    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
-_dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-try:
-    _q = [_c for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver']
-except Exception:
-    _q = []
-if len(_q) >= 2:
-    ok("Question 9 — vitesses et accélérations sont dessinées.")
-elif len(_q) == 1:
-    indice("Il manque le second plt.quiver.")
-_ax, _ay, _vx, _vy = _liste('ax'), _liste('ay'), _liste('vx'), _liste('vy')
-if _mes and _vy and len(_vy) > 2 and _proche(_ay, _dc(_vy, _dt)) and _proche(_ax, _dc(_vx, _dt)):
-    ok("Question 9 — ax et ay sont calculées : comparez ay à −g.")
-
-          </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">ax = (vx[2:] - vx[:-2]) / (tv[2:] - tv[:-2])
-ay = (vy[2:] - vy[:-2]) / (tv[2:] - tv[:-2])
-plt.quiver(x[1:-1], y[1:-1], vx, vy, color='blue', angles='xy', scale_units='xy', scale=10)
-plt.quiver(x[2:-2], y[2:-2], ax, ay, color='red', angles='xy', scale_units='xy', scale=50)</pre>
-        </details>
-      </article>
-      <article class="exo" id="tp12-conf-d">
-        <h3><span class="num">D</span> Étape 9 – Les énergies (questions 10 à 12)</h3>
-        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
-          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
-          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
-        </details>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code>, <code>vx</code>, <code>vy</code> et <code>tv</code> de la partie B ; indiquer <code>m</code>.</li>
-          <li>Compléter <code>Ec</code>, <code>Epp</code> et <code>Em</code>, sans boucle. L'énergie mécanique est-elle conservée (question 11) ?</li>
-        </ol>
-        <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y, t, vx, vy et tv de la partie B
-……
-
-m = ……          # masse de la balle, en kg
-g = 9.81
-
-Ec = ……         # énergies cinétiques, en J
-Epp = ……        # énergies potentielles aux dates tv (positions y[1:-1]), en J
-Em = ……
-
-plt.plot(tv, Ec, 'b+-', label='Ec')
-plt.plot(tv, Epp, 'g+-', label='Epp')
-plt.plot(tv, Em, 'r+-', label='Em')
-plt.xlabel('t (s)')
-plt.ylabel('énergie (J)')
-plt.legend()
-plt.grid()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-
-_g = globals()
-def _liste(_n):
-    try:
-        return [float(_v) for _v in _g.get(_n)]
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-def _d1(_f, _dt):
-    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
-def _dc(_f, _dt):
-    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
-_dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-_vx, _vy, _Ec, _Epp, _Em = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
-_m = _g.get('m')
-if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
-    indice("m : la masse de la balle en kilogrammes (58 g s'écrit 0.058).")
-elif not _mes or not _vx:
-    indice("Recopiez d'abord x, y, vx et vy de la partie B.")
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de la balle, un nombre positif.")
+elif _m > 5:
+    indice("m doit être en kilogrammes.")
+elif not _y or not _vx or not _vy:
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
 else:
     _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
     _okc = _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)])
     _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
     if _okc and _okp:
-        ok("Question 10 — Ec et Epp sont calculées aux dates des vitesses.")
-        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]):
-            ok("Question 10 — Em = Ec + Epp est tracée : décrivez son évolution.")
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
     elif not _okc:
-        indice("Ec = 0.5 * m * (vx ** 2 + vy ** 2).")
+        indice("Ec n'est pas encore juste : v² est la somme des carrés des deux coordonnées de la vitesse.")
     else:
-        indice("Epp = m * g * y[1:-1] : les positions aux mêmes dates que les vitesses.")
-
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
           </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">Ec = 0.5 * m * (vx ** 2 + vy ** 2)
-Epp = m * g * y[1:-1]
-Em = Ec + Epp</pre>
-        </details>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
       </div>
     </div>
-
-    <!-- ================================================ NIVEAU AU-DELÀ -->
-    <div class="niveau audela" id="niv-audela" hidden>
-      <p class="entete-niv"><b>Au-delà du programme.</b> Fonctions, sous-figures, modélisation par un polynôme, puissance d'une force : ce sont des attendus de première année du supérieur (CPGE, BUT). <b>Rien de ce niveau n'est exigé au bac</b> ; c'est de l'entraînement pour ceux qui veulent aller plus loin.</p>
-      <div data-tp="11">
-
-      <article class="exo" id="tp-sup-a">
-        <h3><span class="num">A</span> Une fonction pour dériver, trois courbes côte à côte (questions 3 à 9)</h3>
-        <p class="etiquette">attendu de PCSI / MPSI / BCPST : écrire et réutiliser ses fonctions · sous-figures</p>
-        <ol class="questions">
-          <li>Compléter <code>dt</code> et <code>y</code>.</li>
-          <li>Écrire le corps de <code>derivee(t, f)</code> : méthode centrée ; la fonction renvoie les dates intérieures et les dérivées.</li>
-          <li>Compléter les sous-figures <code>g2</code> (vitesse) et <code>g3</code> (accélération), avec leurs étiquettes. Justifier la cohérence des trois courbes (question 9) : où la vitesse est-elle extrémale, que vaut alors l'accélération ?</li>
-        </ol>
-        <div class="aide"><ol>
-          <li>Deux valeurs à renvoyer : <code>return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])</code>.</li>
-          <li><code>g2.plot(tv, vy, 'r+')</code>, puis <code>g2.set_xlabel(…)</code> et <code>g2.set_ylabel(…)</code>.</li>
-        </ol></div>
+    <div class="niveau confirme" id="niv-confirme" hidden>
+      <p class="entete-niv"><b>Niveau confirmé.</b> Le même programme, mais les tracés sont à écrire aussi : <code>plt.plot</code>, les légendes des axes et le titre.</p>
+      <div data-tp="11" hidden>
+      <article class="exo etape-py" id="tp11-confirme-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La position (Q3 à Q5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3) et la liste <code>y</code> : les valeurs de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Votre hypothèse de Q1 est-elle confirmée ? Regardez l'écart entre deux positions successives, avant et après l'entrée dans l'eau.</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Une liste s'écrit entre crochets, les valeurs séparées par des virgules, avec un point décimal.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
+          <textarea class="py-code">import matplotlib.pyplot as plt
 
-dt = ……
-y = np.array([……])
-t = np.arange(len(y)) * dt
+# Mesures du pointage, recopiées à la main depuis le tableau (point décimal)
+dt = ……        # durée entre deux positions successives, en s (Q3)
+y = [……]       # positions verticales (Mouvement Y), en m
 
-def derivee(t, f):
-    """Dérivée numérique centrée de f par rapport à t.
-    Renvoie les dates intérieures t[1:-1] et les dérivées correspondantes."""
-    ……
+# Dates : 0, dt, 2 dt…
+t = []
+for i in range(len(y)):
+    t.append(i * dt)
 
-tv, vy = derivee(t, y)
-ta, ay = derivee(tv, vy)
-print('|a| maximale :', round(np.max(np.abs(ay)) / 9.81, 1), 'g')
-
-fig, (g1, g2, g3) = plt.subplots(1, 3, figsize=(12, 4))
-g1.plot(t, y, 'b+')
-g1.set_xlabel('t (s)')
-g1.set_ylabel('y (m)')
-……                      # vitesse dans g2, accélération dans g3
-plt.tight_layout()
+# Graphique y = f(t)
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
+plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-import numpy as _np
-_f = globals().get('derivee')
-try:
-    _tt = _np.arange(6.0) * 0.5
-    _r = _f(_tt, _tt ** 2)
-    _bon = len(_r) == 2 and _np.allclose(_r[0], _tt[1:-1]) and _np.allclose(_r[1], 2 * _tt[1:-1])
-except Exception:
-    _bon = False
-if _bon:
-    ok("Fonction — derivee passe le test de contrôle (la dérivée de t² est 2t).")
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y = _liste('y')
+if not _dt_ok:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _y is None or len(_y) < 5:
+    indice("La liste y doit contenir toutes vos positions (au moins 5).")
 else:
-    indice("derivee doit renvoyer deux tableaux : les dates t[1:-1] et (f[2:] - f[:-2]) / (t[2:] - t[:-2]).")
-try:
-    _ax = _figure.axes
-    if len(_ax) == 3 and all(len(_a.get_lines()) >= 1 for _a in _ax):
-        ok("Question 9 — position, vitesse et accélération sont côte à côte.")
-except Exception:
-    pass
+    ok("Mesures — dt et la liste y sont remplis.")
+    if _courbes(len(_y)):
+        ok("Q4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
+    else:
+        indice("Le graphique doit montrer toutes les positions y en fonction des dates t.")
           </script>
         </div>
-        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">def derivee(t, f):
-    return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])
-
-g2.plot(tv, vy, 'r+')
-g2.set_xlabel('t (s)')
-g2.set_ylabel('vy (m/s)')
-g3.plot(ta, ay, 'g+')
-g3.set_xlabel('t (s)')
-g3.set_ylabel('ay (m/s²)')</pre>
-        </details>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
+      <article class="exo etape-py" id="tp11-confirme-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">Méthode la plus simple : la vitesse entre deux positions successives est la variation de position divisée par la durée qui les sépare. Même idée pour l'accélération, à partir des vitesses.</p>
+        <ol class="questions"><li>Compléter le calcul de <code>vy</code> (Q6), exécuter et observer la courbe (Q7).</li><li>Compléter le calcul de <code>ay</code>, puis la conversion de |a| maximale en g (Q8).</li></ol>
+        <div class="aide"><ol><li>Vitesse : variation de position entre deux images, divisée par la durée qui les sépare.</li><li>Accélération : la même idée, appliquée à la vitesse.</li><li>Une accélération en g : combien de fois g = 9,81 m/s² ?</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
+g = 9.81       # intensité de la pesanteur, en m/s²
 
-      <article class="exo" id="tp-sup-b">
-        <h3><span class="num">B</span> Avant l'eau : une chute libre ?</h3>
-        <p class="etiquette">attendu de PCSI / BUT Mesures physiques : ajuster un modèle à des mesures</p>
-        <p class="contexte">Si la chute est libre dans l'air, <i>y</i>(<i>t</i>) est un polynôme du second degré, <i>y</i> = <i>c</i><sub>0</sub> <i>t</i>² + <i>c</i><sub>1</sub> <i>t</i> + <i>c</i><sub>2</sub>, dont la dérivée seconde est l'accélération. <code>np.polyfit(t, y, 2)</code> renvoie les coefficients [<i>c</i><sub>0</sub>, <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub>] du polynôme le plus proche des mesures. Ceci suppose l'origine à la surface de l'eau et des points pointés seulement après le lâcher.</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code> et <code>t</code> de la partie A.</li>
-          <li>Compléter le masque <code>air</code> (positions au-dessus de la surface) et l'accélération du modèle <code>a_air</code>. La comparer à <i>g</i>.</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><code>y > 0</code> donne un tableau de booléens ; <code>t[air]</code> ne garde que les dates où il vaut <code>True</code>.</li>
-          <li>La dérivée seconde de <i>c</i><sub>0</sub> <i>t</i>² + <i>c</i><sub>1</sub> <i>t</i> + <i>c</i><sub>2</sub> vaut 2 <i>c</i><sub>0</sub> : <code>2 * coef[0]</code>.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
+# Vitesse verticale, entre deux positions successives (Q6)
+vy = []
+for i in range(len(y) - 1):
+    vy.append(……)
+tv = t[:-1]    # une date de moins que de positions
 
-# Recopiez ici dt, y et t de la partie A
-……
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
+plt.grid()
+plt.show()
 
-air = ……                               # positions au-dessus de la surface (y > 0)
-coef = np.polyfit(t[air], y[air], 2)   # y ≈ c0 t² + c1 t + c2
-a_air = ……                             # accélération du modèle, en m/s²
-print("accélération dans l'air :", round(a_air, 2), 'm/s²')
+# Accélération verticale : même méthode, appliquée à la vitesse
+ay = []
+for i in range(len(vy) - 1):
+    ay.append(……)
+ta = tv[:-1]
 
-plt.plot(t, y, 'b+', label='mesures')
-plt.plot(t[air], np.polyval(coef, t[air]), 'r-', label='modèle parabolique')
-plt.xlabel('t (s)')
-plt.ylabel('y (m)')
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
+plt.grid()
+plt.show()
+
+# Plus grande valeur absolue de l'accélération (Q8)
+amax = 0
+for a in ay:
+    if abs(a) &gt; amax:
+        amax = abs(a)
+print('|a| maximale :', round(amax, 1), 'm/s², soit', round(……, 1), 'g')</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _ay = _liste('y'), _liste('vy'), _liste('ay')
+if not _dt_ok or not _y:
+    indice("Les mesures dt et y de l'étape précédente ont disparu : revenez au code de départ.")
+elif not _derivee_ok(_vy, _y, _dt):
+    indice("Q6 : vy n'est pas encore juste. Variation de position divisée par la durée, dans le bon ordre : la position suivante moins la position actuelle.")
+else:
+    ok("Q6 — vy est calculée.")
+    if not _derivee_ok(_ay, _vy, _dt):
+        indice("Q8 : ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vy.")
+    else:
+        ok("Q8 — ay est calculée.")
+        _am = max(abs(_a) for _a in _ay) / 9.81
+        if any(abs(_v - _am) <= 0.06 + 0.01 * _am for _v in _nombres()):
+            ok("Q8 — |a| maximale est affichée en g.")
+        else:
+            indice("Q8 : affichez aussi |a| maximale en g, c'est-à-dire comparée à g = 9,81 m/s².")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp11-confirme-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J). <i>E</i><sub>pp</sub> = 0 à l'origine choisie (la surface de l'eau, par exemple).</p>
+        </details>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la figurine, en kg (pesée, étape 8.1 de la fiche).</li><li>Compléter les énergies cinétique et potentielle de pesanteur, exécuter. L'énergie mécanique est-elle conservée avant l'entrée dans l'eau ? Après (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le rappel de cours donne les deux formules ; le carré s'écrit ** en Python.</li><li>L'énergie potentielle se calcule avec la position à la même date que la vitesse.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">
+# ---------- Étape 8 : énergies ----------
+m = ……         # masse de la figurine, en kg
+
+Ec = []
+Epp = []
+Em = []
+for i in range(len(vy)):
+    Ec.append(……)              # énergie cinétique, avec m et vy[i]
+    Epp.append(……)             # énergie potentielle de pesanteur, avec m, g et y[i]
+    Em.append(Ec[i] + Epp[i])  # énergie mécanique
+
+plt.plot(……)
+plt.plot(……)
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
 plt.legend()
 plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-import numpy as _np
 _g = globals()
-try:
-    _c = _np.asarray(_g.get('coef'), dtype=float)
-    _a = float(_g.get('a_air'))
-    _msk = _np.asarray(_g.get('air'))
-    _y = _np.asarray(_g.get('y'), dtype=float)
-    _bon_m = _msk.dtype == bool and _np.array_equal(_msk, _y > 0)
-except Exception:
-    _c, _a, _bon_m = None, None, False
-if not _bon_m:
-    indice("air = y > 0 : les positions au-dessus de la surface.")
-elif _c is None or abs(_a - 2 * _c[0]) > 1e-9:
-    indice("a_air = 2 * coef[0] : la dérivée seconde de c0 t² + c1 t + c2.")
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de la figurine, un nombre positif.")
+elif _m > 5:
+    indice("m doit être en kilogrammes.")
+elif not _y or not _vy:
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
 else:
-    ok("Modèle — a_air est l'accélération du modèle parabolique : comparez-la à −9,81 m/s².")
+    _n = len(_vy); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * _v ** 2 for _v in _vy])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
+    elif not _okc:
+        indice("Ec n'est pas encore juste : revoyez la formule de l'énergie cinétique dans le rappel de cours.")
+    elif _Epp is not None and _proche([-_v for _v in _Epp], [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        indice("Epp a le mauvais signe : l'axe vertical est-il bien orienté vers le haut au pointage ?")
+    else:
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-
-      <article class="exo" id="tp-sup-c">
-        <h3><span class="num">C</span> Dans l'eau : la force exercée par l'eau</h3>
-        <p class="etiquette">attendu de PCSI : théorème de l'énergie mécanique, sous forme de puissance</p>
-        <p class="contexte">Le poids est déjà compté dans <i>E</i><sub>pp</sub>. La variation d'énergie mécanique vient donc des autres forces (frottements de l'eau, poussée d'Archimède) : d<i>E</i><sub>m</sub>/d<i>t</i> = <i>P</i> = <i>F</i><sub>y</sub> × <i>v</i><sub>y</sub>, d'où la force verticale de l'eau <i>F</i><sub>y</sub> = <i>P</i> / <i>v</i><sub>y</sub>.</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code> et la fonction <code>derivee</code> de la partie A ; indiquer <code>m</code>.</li>
-          <li>Compléter <code>Ec</code> et <code>Epp</code> (aux dates <code>tv</code>). Exécuter : combien de fois son poids l'objet subit-il au plus, à l'entrée dans l'eau ?</li>
-        </ol>
+      <article class="exo etape-py" id="tp11-confirme-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Pour aller plus loin : les vecteurs vitesse (Q15)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">La chute est verticale : sur une même verticale, les flèches se chevaucheraient. On place donc chaque position à sa date (<i>y</i> en fonction de <i>t</i>) et on dessine en chaque point le vecteur vitesse, vertical, de coordonnées (0 ; <i>v</i><sub>y</sub>).</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=30</code>, une vitesse de 3 m/s est représentée par une flèche de 0,1 m sur l'axe vertical.</p></div>
+        <ol class="questions"><li>Compléter les flèches, exécuter. Comment évoluent les vecteurs vitesse avant et après l'entrée dans l'eau ?</li></ol>
+        <div class="aide"><ol><li>La coordonnée verticale de chaque flèche est la vitesse verticale.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, y, t et la fonction derivee de la partie A
-……
-
-m = ……          # en kg
-g = 9.81
-tv, vy = derivee(t, y)
-Ec = ……         # aux dates tv
-Epp = ……        # aux dates tv
-Em = Ec + Epp
-
-tP, P = derivee(tv, Em)     # puissance des forces autres que le poids, en W
-Fy = P / vy[1:-1]           # force verticale exercée par l'eau, en N
-print("force maximale de l'eau :", round(np.max(Fy), 2), 'N, soit', round(np.max(Fy) / (m * g), 1), 'fois le poids')
-
-fig, (g1, g2) = plt.subplots(1, 2, figsize=(11, 4))
-g1.plot(tv, Ec, 'b+-', label='Ec')
-g1.plot(tv, Epp, 'g+-', label='Epp')
-g1.plot(tv, Em, 'r+-', label='Em')
-g1.set_xlabel('t (s)')
-g1.set_ylabel('énergie (J)')
-g1.legend()
-g2.plot(tP, Fy / (m * g), 'k+-')
-g2.set_xlabel('t (s)')
-g2.set_ylabel('Fy / poids')
-plt.tight_layout()
+          <textarea class="py-code">
+# ---------- Pour aller plus loin : vecteurs vitesse ----------
+# chaque position est placée à sa date, pour que les flèches (verticales) ne se chevauchent pas
+plt.figure(figsize=(7, 5))
+plt.plot(……)
+plt.quiver(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-import numpy as _np
 _g = globals()
-try:
-    _y = _np.asarray(_g.get('y'), dtype=float)
-    _vy = _np.asarray(_g.get('vy'), dtype=float)
-    _Ec = _np.asarray(_g.get('Ec'), dtype=float)
-    _Epp = _np.asarray(_g.get('Epp'), dtype=float)
-    _m = float(_g.get('m'))
-    _okc = _Ec.shape == _vy.shape and _np.allclose(_Ec, 0.5 * _m * _vy ** 2)
-    _okp = _Epp.shape == _vy.shape and _np.allclose(_Epp, _m * 9.81 * _y[1:-1])
-except Exception:
-    _okc = _okp = False
-if _okc and _okp:
-    ok("Énergies — Ec et Epp sont justes : lisez la force maximale exercée par l'eau.")
-elif not _okc:
-    indice("Ec = 0.5 * m * vy ** 2.")
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+if _fleches() >= 1:
+    ok("Q15 — les vecteurs vitesse sont dessinés : décrivez leur longueur au fil de la chute.")
 else:
-    indice("Epp aux dates tv : m * g * y[1:-1].")
+    indice("Les flèches se dessinent avec plt.quiver.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
       </div>
       <div data-tp="12" hidden>
-      <article class="exo" id="tp12-sup-a">
-        <h3><span class="num">A</span> Une fonction pour dériver, quatre courbes (questions 3 à 8)</h3>
-        <p class="etiquette">attendu de PCSI / MPSI / BCPST : écrire et réutiliser ses fonctions · sous-figures</p>
-        <ol class="questions">
-          <li>Compléter <code>dt</code>, <code>x</code> et <code>y</code>.</li>
-          <li>Écrire le corps de <code>derivee(t, f)</code> : méthode centrée ; la fonction renvoie les dates intérieures et les dérivées.</li>
-          <li>Compléter les sous-figures : <i>y</i>(<i>t</i>) en haut à droite, <i>v</i><sub>x</sub>(<i>t</i>) et <i>v</i><sub>y</sub>(<i>t</i>) en bas.</li>
-        </ol>
+      <article class="exo etape-py" id="tp12-confirme-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La trajectoire (Q3 à Q5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3), puis les listes <code>x</code> et <code>y</code> : les valeurs de <i>Mouvement X</i> et de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Décrire la trajectoire (Q5).</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Les deux listes ont autant de valeurs : une par image pointée.</li></ol></div>
         <div class="py" data-mode="script" data-attendus="2">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
+          <textarea class="py-code">import matplotlib.pyplot as plt
 
-dt = ……
-x = np.array([……])
-y = np.array([……])
-t = np.arange(len(x)) * dt
+# Mesures du pointage, recopiées à la main depuis le tableau (point décimal)
+dt = ……        # durée entre deux positions successives, en s (Q3)
+x = [……]       # positions horizontales (Mouvement X), en m
+y = [……]       # positions verticales (Mouvement Y), en m
 
-def derivee(t, f):
-    """Dérivée numérique centrée de f par rapport à t.
-    Renvoie les dates intérieures t[1:-1] et les dérivées correspondantes."""
-    ……
+# Dates : 0, dt, 2 dt…
+t = []
+for i in range(len(x)):
+    t.append(i * dt)
 
-tv, vx = derivee(t, x)
-tv, vy = derivee(t, y)
-
-fig, ((g1, g2), (g3, g4)) = plt.subplots(2, 2, figsize=(10, 7))
-g1.plot(t, x, 'b+')
-g1.set_xlabel('t (s)')
-g1.set_ylabel('x (m)')
-……                      # y(t) dans g2, vx(t) dans g3, vy(t) dans g4
-plt.tight_layout()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
-
-_g = globals()
-def _liste(_n):
-    try:
-        return [float(_v) for _v in _g.get(_n)]
-    except Exception:
-        return None
-def _proche(_a, _b):
-    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
-def _d1(_f, _dt):
-    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
-def _dc(_f, _dt):
-    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
-_dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-import numpy as _np
-_f = _g.get('derivee')
-try:
-    _tt = _np.arange(6.0) * 0.5
-    _r = _f(_tt, _tt ** 2)
-    _bon = len(_r) == 2 and _np.allclose(_r[0], _tt[1:-1]) and _np.allclose(_r[1], 2 * _tt[1:-1])
-except Exception:
-    _bon = False
-if _bon:
-    ok("Fonction — derivee passe le test de contrôle (la dérivée de t² est 2t).")
-else:
-    indice("derivee doit renvoyer deux tableaux : les dates t[1:-1] et (f[2:] - f[:-2]) / (t[2:] - t[:-2]).")
-try:
-    if len(_figure.axes) == 4 and all(len(_a.get_lines()) >= 1 for _a in _figure.axes):
-        ok("Questions 4 à 7 — x, y, vx et vy sont tracées en fonction du temps.")
-except Exception:
-    pass
-
-          </script>
-        </div>        <details class="solution"><summary>Voir une solution</summary>
-          <pre class="code">def derivee(t, f):
-    return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])
-
-g2.plot(t, y, 'b+')
-g3.plot(tv, vx, 'r+')
-g4.plot(tv, vy, 'r+')</pre>
-        </details>
-      </article>
-      <article class="exo" id="tp12-sup-b">
-        <h3><span class="num">B</span> Modéliser le lancer : vitesse initiale, angle, g</h3>
-        <p class="etiquette">attendu de PCSI / BUT Mesures physiques : ajuster un modèle à des mesures</p>
-        <p class="contexte">Dans le champ de pesanteur, <i>x</i>(<i>t</i>) = <i>v</i><sub>0x</sub> <i>t</i> + <i>x</i><sub>0</sub> et <i>y</i>(<i>t</i>) = −½ <i>g t</i>² + <i>v</i><sub>0y</sub> <i>t</i> + <i>y</i><sub>0</sub>. <code>np.polyfit</code> ajuste un polynôme aux mesures : on en tire la vitesse initiale, l'angle de lancer et une mesure de <i>g</i>.</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et <code>t</code> de la partie A.</li>
-          <li>Compléter <code>v0x</code>, <code>v0y</code> et <code>g_mes</code> à partir des coefficients, puis l'angle <code>alpha</code> du lancer, en degrés.</li>
-        </ol>
-        <div class="aide"><ol>
-          <li><code>cx = np.polyfit(t, x, 1)</code> donne [<i>v</i><sub>0x</sub>, <i>x</i><sub>0</sub>] ; <code>cy = np.polyfit(t, y, 2)</code> donne [−<i>g</i>/2, <i>v</i><sub>0y</sub>, <i>y</i><sub>0</sub>].</li>
-          <li><code>np.degrees(np.arctan2(v0y, v0x))</code> : l'angle du vecteur vitesse initiale avec l'horizontale.</li>
-        </ol></div>
-        <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
-
-# Recopiez ici dt, x, y et t de la partie A
-……
-
-cx = np.polyfit(t, x, 1)     # x ≈ cx[0] t + cx[1]
-cy = np.polyfit(t, y, 2)     # y ≈ cy[0] t² + cy[1] t + cy[2]
-v0x = ……
-v0y = ……
-g_mes = ……                   # g mesurée, en m/s² (positive)
-alpha = ……                   # angle de lancer, en degrés
-print('v0 =', round(np.hypot(v0x, v0y), 2), 'm/s ; alpha =', round(alpha), '° ; g mesurée =', round(g_mes, 2), 'm/s²')
-
-plt.plot(x, y, 'b+', label='mesures')
-plt.plot(np.polyval(cx, t), np.polyval(cy, t), 'r-', label='modèle')
+# Trajectoire y = f(x)
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
 plt.axis('equal')
-plt.legend()
+plt.grid()
 plt.show()</textarea>
           <script type="text/x-python" class="py-check">
-
 _g = globals()
 def _liste(_n):
     try:
@@ -1774,60 +1324,78 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
 _x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
-
-import numpy as _np
-try:
-    _t = _np.arange(len(_x)) * _dt
-    _cx = _np.polyfit(_t, _x, 1); _cy = _np.polyfit(_t, _y, 2)
-    _bon = (abs(float(_g.get('v0x')) - _cx[0]) < 1e-6 and abs(float(_g.get('v0y')) - _cy[1]) < 1e-6
-            and abs(float(_g.get('g_mes')) + 2 * _cy[0]) < 1e-6
-            and abs(float(_g.get('alpha')) - _np.degrees(_np.arctan2(_cy[1], _cx[0]))) < 1e-3)
-except Exception:
-    _bon = False
-if _bon:
-    ok("Modèle — v0, alpha et g sont tirés des coefficients : comparez g mesurée à 9,81 m/s².")
+if not _dt_ok:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _x is None or _y is None or len(_x) < 5:
+    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5).")
+elif len(_x) != len(_y):
+    indice("x et y n'ont pas le même nombre de valeurs : une par image pointée.")
 else:
-    indice("v0x = cx[0], v0y = cy[1], g_mes = -2 * cy[0], alpha = np.degrees(np.arctan2(v0y, v0x)).")
-
+    ok("Mesures — dt, x et y sont remplis.")
+    if _courbes(len(_x)):
+        ok("Q4 — La trajectoire y = f(x) est tracée : décrivez-la.")
+    else:
+        indice("Le graphique doit montrer toutes les positions : y en fonction de x.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
-      <article class="exo" id="tp12-sup-c">
-        <h3><span class="num">C</span> Énergie mécanique : écart relatif (questions 10 à 12)</h3>
-        <p class="etiquette">attendu de PCSI : quantifier une conservation</p>
-        <ol class="questions">
-          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code> et <code>derivee</code> ; indiquer <code>m</code>.</li>
-          <li>Compléter <code>Ec</code> et <code>Epp</code> aux dates <code>tv</code>. L'écart relatif de <i>E</i><sub>m</sub> au cours du lancer permet-il de dire qu'elle se conserve ?</li>
-        </ol>
-        <div class="py" data-mode="script" data-attendus="1">
-          <textarea class="py-code">import numpy as np
-import matplotlib.pyplot as plt
+      <article class="exo etape-py" id="tp12-confirme-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">Méthode la plus simple : entre deux positions successives, chaque coordonnée de la vitesse est la variation de la coordonnée de position divisée par la durée qui les sépare.</p>
+        <ol class="questions"><li>Compléter <code>vx</code> et <code>vy</code> (Q6), exécuter : comment évolue chaque coordonnée (Q7) ?</li><li>Compléter <code>ax</code> et <code>ay</code> : leurs valeurs moyennes sont affichées. Les comparer à 0 et à <i>g</i> (Q8).</li></ol>
+        <div class="aide"><ol><li>Chaque coordonnée de la vitesse : variation de la coordonnée de position entre deux images, divisée par la durée.</li><li>L'accélération : la même idée, appliquée aux coordonnées de la vitesse.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
+g = 9.81       # en m/s²
 
-# Recopiez ici dt, x, y, t et la fonction derivee de la partie A
-……
+# Coordonnées de la vitesse, entre deux positions successives (Q6)
+vx = []
+vy = []
+for i in range(len(x) - 1):
+    vx.append(……)
+    vy.append(……)
+tv = t[:-1]    # une date de moins que de positions
 
-m = ……          # en kg
-g = 9.81
-tv, vx = derivee(t, x)
-tv, vy = derivee(t, y)
-Ec = ……         # aux dates tv
-Epp = ……        # aux dates tv
-Em = Ec + Epp
-ecart = (np.max(Em) - np.min(Em)) / np.mean(Em)
-print('écart relatif de Em :', round(100 * ecart, 1), '%')
-
-plt.plot(tv, Ec, 'b+-', label='Ec')
-plt.plot(tv, Epp, 'g+-', label='Epp')
-plt.plot(tv, Em, 'r+-', label='Em')
-plt.xlabel('t (s)')
-plt.ylabel('énergie (J)')
+plt.plot(……)
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
 plt.legend()
-plt.show()</textarea>
-          <script type="text/x-python" class="py-check">
+plt.grid()
+plt.show()
 
+# Coordonnées de l'accélération : même méthode, appliquée à la vitesse (Q8)
+ax = []
+ay = []
+for i in range(len(vx) - 1):
+    ax.append(……)
+    ay.append(……)
+print('ax moyenne :', round(sum(ax) / len(ax), 2), 'm/s²')
+print('ay moyenne :', round(sum(ay) / len(ay), 2), 'm/s²')</textarea>
+          <script type="text/x-python" class="py-check">
 _g = globals()
 def _liste(_n):
     try:
@@ -1840,34 +1408,720 @@ def _d1(_f, _dt):
     return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
 def _dc(_f, _dt):
     return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
 _dt = _g.get('dt')
-_x, _y = _liste('x'), _liste('y')
-_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
 
-_vx, _vy, _Ec, _Epp = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp')
-try:
-    _m = float(_g.get('m'))
-    _okc = _proche(_Ec, [0.5 * _m * (_a ** 2 + _b ** 2) for _a, _b in zip(_vx, _vy)])
-    _okp = _proche(_Epp, [_m * 9.81 * _v for _v in _y[1:-1]])
-except Exception:
-    _okc = _okp = False
-if _okc and _okp:
-    ok("Énergies — Ec et Epp sont justes : discutez l'écart relatif de Em.")
-elif not _okc:
-    indice("Ec = 0.5 * m * (vx ** 2 + vy ** 2).")
+_x, _y, _vx, _vy, _ax, _ay = _liste('x'), _liste('y'), _liste('vx'), _liste('vy'), _liste('ax'), _liste('ay')
+if not _dt_ok or not _x or not _y:
+    indice("Les mesures de l'étape précédente ont disparu : revenez au code de départ.")
+elif not (_derivee_ok(_vx, _x, _dt) and _derivee_ok(_vy, _y, _dt)):
+    indice("Q6 : vx ou vy n'est pas encore juste. Variation de la coordonnée divisée par la durée, la position suivante moins la position actuelle.")
 else:
-    indice("Epp aux dates tv : m * g * y[1:-1].")
-
+    ok("Q6 — vx et vy sont calculées.")
+    if _courbes(len(_vx)):
+        ok("Q7 — vx et vy sont tracées : comment évolue chacune ?")
+    if _derivee_ok(_ax, _vx, _dt) and _derivee_ok(_ay, _vy, _dt):
+        ok("Q8 — ax et ay sont calculées : comparez-les à 0 et à g.")
+    else:
+        indice("Q8 : ax ou ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vx et vy.")
           </script>
         </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-confirme-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les vecteurs vitesse et accélération (Q9)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=20</code>, 20 m/s font une flèche de 1 m ; avec <code>scale=50</code>, 50 m/s² font une flèche de 1 m.</p></div>
+        <ol class="questions"><li>Compléter les coordonnées des flèches : vitesses en bleu, accélérations en rouge. Exécuter.</li><li>Décrire la direction, le sens et la longueur des vecteurs. Est-ce cohérent avec la deuxième loi de Newton (Q9) ?</li></ol>
+        <div class="aide"><ol><li>Les flèches bleues ont pour coordonnées celles de la vitesse, les rouges celles de l'accélération.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">
+# ---------- Étape 8 : vecteurs vitesse et accélération ----------
+plt.figure(figsize=(7, 5))
+plt.plot(……)
+plt.quiver(……)
+plt.quiver(……)
+plt.axis('equal')
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_n = _fleches()
+if _n >= 2:
+    ok("Q9 — vitesses et accélérations sont dessinées : décrivez-les.")
+elif _n == 1:
+    indice("Il manque un des deux jeux de flèches.")
+else:
+    indice("Les flèches se dessinent avec plt.quiver.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-confirme-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Étape 9 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \quad\text{avec}\quad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J).</p>
+        </details>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la balle, en kg (pesée, étape 9.1 de la fiche).</li><li>Compléter les énergies, exécuter. L'énergie mécanique est-elle conservée (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le carré de la vitesse est la somme des carrés de ses deux coordonnées.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">
+# ---------- Étape 9 : énergies ----------
+m = ……         # masse de la balle, en kg
+
+Ec = []
+Epp = []
+Em = []
+for i in range(len(vx)):
+    Ec.append(……)              # avec m, vx[i] et vy[i]
+    Epp.append(……)             # avec m, g et y[i]
+    Em.append(Ec[i] + Epp[i])
+
+plt.plot(……)
+plt.plot(……)
+plt.plot(……)
+plt.xlabel(……)
+plt.ylabel(……)
+plt.title(……)
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vx, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de la balle, un nombre positif.")
+elif _m > 5:
+    indice("m doit être en kilogrammes.")
+elif not _y or not _vx or not _vy:
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
+else:
+    _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
+    elif not _okc:
+        indice("Ec n'est pas encore juste : v² est la somme des carrés des deux coordonnées de la vitesse.")
+    else:
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
       </article>
       </div>
     </div>
+    <div class="niveau audela" id="niv-audela" hidden>
+      <p class="entete-niv"><b>Au-delà du programme.</b> Seuls les commentaires des parties sont donnés : vous écrivez tout le programme, avec la méthode de votre choix. Ce n'est pas exigé au bac.</p>
+      <div data-tp="11" hidden>
+      <article class="exo etape-py" id="tp11-audela-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La position (Q3 à Q5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3) et la liste <code>y</code> : les valeurs de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Votre hypothèse de Q1 est-elle confirmée ? Regardez l'écart entre deux positions successives, avant et après l'entrée dans l'eau.</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Une liste s'écrit entre crochets, les valeurs séparées par des virgules, avec un point décimal.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code"># Bibliothèques
+
+# Mesures : dt, durée entre deux positions (en s), et la liste y des positions verticales (en m)
+
+# Dates : la liste t, une date par position
+
+# Graphique y = f(t) : points non reliés, axes légendés, titre
+</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y = _liste('y')
+if not _dt_ok:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _y is None or len(_y) < 5:
+    indice("La liste y doit contenir toutes vos positions (au moins 5).")
+else:
+    ok("Mesures — dt et la liste y sont remplis.")
+    if _courbes(len(_y)):
+        ok("Q4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
+    else:
+        indice("Le graphique doit montrer toutes les positions y en fonction des dates t.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp11-audela-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">Méthode la plus simple : la vitesse entre deux positions successives est la variation de position divisée par la durée qui les sépare. Même idée pour l'accélération, à partir des vitesses.</p>
+        <ol class="questions"><li>Compléter le calcul de <code>vy</code> (Q6), exécuter et observer la courbe (Q7).</li><li>Compléter le calcul de <code>ay</code>, puis la conversion de |a| maximale en g (Q8).</li></ol>
+        <div class="aide"><ol><li>Vitesse : variation de position entre deux images, divisée par la durée qui les sépare.</li><li>Accélération : la même idée, appliquée à la vitesse.</li><li>Une accélération en g : combien de fois g = 9,81 m/s² ?</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
+# Vitesse verticale vy (méthode de votre choix) et ses dates tv
+
+# Graphique vy = f(t)
+
+# Accélération verticale ay et ses dates ta
+
+# Graphique ay = f(t)
+
+# amax : plus grande valeur absolue de ay ; l'afficher en m/s² et en g</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _ay = _liste('y'), _liste('vy'), _liste('ay')
+if not _dt_ok or not _y:
+    indice("Les mesures dt et y de l'étape précédente ont disparu : revenez au code de départ.")
+elif not _derivee_ok(_vy, _y, _dt):
+    indice("Q6 : vy n'est pas encore juste. Variation de position divisée par la durée, dans le bon ordre : la position suivante moins la position actuelle.")
+else:
+    ok("Q6 — vy est calculée.")
+    if not _derivee_ok(_ay, _vy, _dt):
+        indice("Q8 : ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vy.")
+    else:
+        ok("Q8 — ay est calculée.")
+        _am = max(abs(_a) for _a in _ay) / 9.81
+        if any(abs(_v - _am) <= 0.06 + 0.01 * _am for _v in _nombres()):
+            ok("Q8 — |a| maximale est affichée en g.")
+        else:
+            indice("Q8 : affichez aussi |a| maximale en g, c'est-à-dire comparée à g = 9,81 m/s².")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp11-audela-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J). <i>E</i><sub>pp</sub> = 0 à l'origine choisie (la surface de l'eau, par exemple).</p>
+        </details>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la figurine, en kg (pesée, étape 8.1 de la fiche).</li><li>Compléter les énergies cinétique et potentielle de pesanteur, exécuter. L'énergie mécanique est-elle conservée avant l'entrée dans l'eau ? Après (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le rappel de cours donne les deux formules ; le carré s'écrit ** en Python.</li><li>L'énergie potentielle se calcule avec la position à la même date que la vitesse.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">
+# ---------- Étape 8 : énergies ----------
+# Masse m de la figurine, en kg
+
+# Énergies cinétique Ec, potentielle de pesanteur Epp et mécanique Em, aux dates tv
+
+# Graphique des trois énergies en fonction du temps, avec une légende</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de la figurine, un nombre positif.")
+elif _m > 5:
+    indice("m doit être en kilogrammes.")
+elif not _y or not _vy:
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
+else:
+    _n = len(_vy); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * _v ** 2 for _v in _vy])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
+    elif not _okc:
+        indice("Ec n'est pas encore juste : revoyez la formule de l'énergie cinétique dans le rappel de cours.")
+    elif _Epp is not None and _proche([-_v for _v in _Epp], [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        indice("Epp a le mauvais signe : l'axe vertical est-il bien orienté vers le haut au pointage ?")
+    else:
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp11-audela-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Pour aller plus loin : les vecteurs vitesse (Q15)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">La chute est verticale : sur une même verticale, les flèches se chevaucheraient. On place donc chaque position à sa date (<i>y</i> en fonction de <i>t</i>) et on dessine en chaque point le vecteur vitesse, vertical, de coordonnées (0 ; <i>v</i><sub>y</sub>).</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=30</code>, une vitesse de 3 m/s est représentée par une flèche de 0,1 m sur l'axe vertical.</p></div>
+        <ol class="questions"><li>Compléter les flèches, exécuter. Comment évoluent les vecteurs vitesse avant et après l'entrée dans l'eau ?</li></ol>
+        <div class="aide"><ol><li>La coordonnée verticale de chaque flèche est la vitesse verticale.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">
+# ---------- Pour aller plus loin : vecteurs vitesse ----------
+# Positions y en fonction du temps, et en chaque point le vecteur vitesse vertical (plt.quiver)</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+if _fleches() >= 1:
+    ok("Q15 — les vecteurs vitesse sont dessinés : décrivez leur longueur au fil de la chute.")
+else:
+    indice("Les flèches se dessinent avec plt.quiver.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      </div>
+      <div data-tp="12" hidden>
+      <article class="exo etape-py" id="tp12-audela-a" data-etape="a">
+        <h3><span class="num">A</span> Étape 6 – La trajectoire (Q3 à Q5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions"><li>Compléter <code>dt</code> (votre réponse à Q3), puis les listes <code>x</code> et <code>y</code> : les valeurs de <i>Mouvement X</i> et de <i>Mouvement Y</i>, recopiées à la main, dans l'ordre, point décimal.</li><li>Exécuter. Décrire la trajectoire (Q5).</li></ol>
+        <div class="aide"><ol><li>La durée entre deux positions est celle entre deux images, multipliée par le nombre d'images sautées à chaque clic.</li><li>Les deux listes ont autant de valeurs : une par image pointée.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code"># Bibliothèques
+
+# Mesures : dt (en s), et les listes x et y des positions (en m)
+
+# Dates : la liste t, une date par position
+
+# Trajectoire y = f(x) : points non reliés, axes légendés, titre, même échelle sur les deux axes
+</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_x, _y = _liste('x'), _liste('y')
+if not _dt_ok:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _x is None or _y is None or len(_x) < 5:
+    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5).")
+elif len(_x) != len(_y):
+    indice("x et y n'ont pas le même nombre de valeurs : une par image pointée.")
+else:
+    ok("Mesures — dt, x et y sont remplis.")
+    if _courbes(len(_x)):
+        ok("Q4 — La trajectoire y = f(x) est tracée : décrivez-la.")
+    else:
+        indice("Le graphique doit montrer toutes les positions : y en fonction de x.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-audela-b" data-etape="b" hidden>
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (Q6 à Q8)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <p class="contexte">Méthode la plus simple : entre deux positions successives, chaque coordonnée de la vitesse est la variation de la coordonnée de position divisée par la durée qui les sépare.</p>
+        <ol class="questions"><li>Compléter <code>vx</code> et <code>vy</code> (Q6), exécuter : comment évolue chaque coordonnée (Q7) ?</li><li>Compléter <code>ax</code> et <code>ay</code> : leurs valeurs moyennes sont affichées. Les comparer à 0 et à <i>g</i> (Q8).</li></ol>
+        <div class="aide"><ol><li>Chaque coordonnée de la vitesse : variation de la coordonnée de position entre deux images, divisée par la durée.</li><li>L'accélération : la même idée, appliquée aux coordonnées de la vitesse.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">
+# ---------- Étape 7 : vitesse et accélération ----------
+# Coordonnées vx et vy de la vitesse, et leurs dates tv
+
+# Graphique de vx et vy en fonction du temps, avec une légende
+
+# Coordonnées ax et ay de l'accélération ; afficher leurs valeurs moyennes</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_x, _y, _vx, _vy, _ax, _ay = _liste('x'), _liste('y'), _liste('vx'), _liste('vy'), _liste('ax'), _liste('ay')
+if not _dt_ok or not _x or not _y:
+    indice("Les mesures de l'étape précédente ont disparu : revenez au code de départ.")
+elif not (_derivee_ok(_vx, _x, _dt) and _derivee_ok(_vy, _y, _dt)):
+    indice("Q6 : vx ou vy n'est pas encore juste. Variation de la coordonnée divisée par la durée, la position suivante moins la position actuelle.")
+else:
+    ok("Q6 — vx et vy sont calculées.")
+    if _courbes(len(_vx)):
+        ok("Q7 — vx et vy sont tracées : comment évolue chacune ?")
+    if _derivee_ok(_ax, _vx, _dt) and _derivee_ok(_ay, _vy, _dt):
+        ok("Q8 — ax et ay sont calculées : comparez-les à 0 et à g.")
+    else:
+        indice("Q8 : ax ou ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vx et vy.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-audela-c" data-etape="c" hidden>
+        <h3><span class="num">C</span> Étape 8 – Les vecteurs vitesse et accélération (Q9)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <div class="info"><h4>Bon à savoir</h4><p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>angles='xy', scale_units='xy', scale=20</code>, 20 m/s font une flèche de 1 m ; avec <code>scale=50</code>, 50 m/s² font une flèche de 1 m.</p></div>
+        <ol class="questions"><li>Compléter les coordonnées des flèches : vitesses en bleu, accélérations en rouge. Exécuter.</li><li>Décrire la direction, le sens et la longueur des vecteurs. Est-ce cohérent avec la deuxième loi de Newton (Q9) ?</li></ol>
+        <div class="aide"><ol><li>Les flèches bleues ont pour coordonnées celles de la vitesse, les rouges celles de l'accélération.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">
+# ---------- Étape 8 : vecteurs vitesse et accélération ----------
+# Trajectoire, vecteurs vitesse (bleu) et vecteurs accélération (rouge), même échelle sur les deux axes</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_n = _fleches()
+if _n >= 2:
+    ok("Q9 — vitesses et accélérations sont dessinées : décrivez-les.")
+elif _n == 1:
+    indice("Il manque un des deux jeux de flèches.")
+else:
+    indice("Les flèches se dessinent avec plt.quiver.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      <article class="exo etape-py" id="tp12-audela-d" data-etape="d" hidden>
+        <h3><span class="num">D</span> Étape 9 – Les énergies (Q12 à Q14)</h3>
+        <p class="note reprise">Le programme reprend votre code validé à l'étape précédente ; la nouvelle partie est à la suite.</p>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \quad\text{avec}\quad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J).</p>
+        </details>
+        <ol class="questions"><li>Indiquer la masse <code>m</code> de la balle, en kg (pesée, étape 9.1 de la fiche).</li><li>Compléter les énergies, exécuter. L'énergie mécanique est-elle conservée (Q13) ?</li></ol>
+        <div class="aide"><ol><li>La masse s'écrit en kilogrammes.</li><li>Le carré de la vitesse est la somme des carrés de ses deux coordonnées.</li></ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">
+# ---------- Étape 9 : énergies ----------
+# Masse m de la balle, en kg
+
+# Énergies cinétique Ec, potentielle de pesanteur Epp et mécanique Em, aux dates tv
+
+# Graphique des trois énergies en fonction du temps, avec une légende</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+def _derivee_ok(_v, _f, _dt):
+    return _f is not None and (_proche(_v, _d1(_f, _dt)) or _proche(_v, _dc(_f, _dt)))
+def _courbes(_n):
+    try:
+        return any(len(_k.get_xdata()) == _n for _a in _figure.axes for _k in _a.get_lines())
+    except Exception:
+        return False
+def _fleches():
+    try:
+        return sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+    except Exception:
+        return 0
+def _nombres():
+    import re as _re
+    return [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+_dt = _g.get('dt')
+_dt_ok = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5
+
+_y, _vx, _vy, _Ec, _Epp, _Em = _liste('y'), _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de la balle, un nombre positif.")
+elif _m > 5:
+    indice("m doit être en kilogrammes.")
+elif not _y or not _vx or not _vy:
+    indice("Les mesures et la vitesse des étapes précédentes ont disparu : revenez au code de départ.")
+else:
+    _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Q12 — Ec et Epp sont calculées.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]) and _courbes(_n):
+            ok("Q12 — Em est calculée et tracée : décrivez son évolution.")
+        else:
+            indice("Il reste Em, et le graphique des trois énergies.")
+    elif not _okc:
+        indice("Ec n'est pas encore juste : v² est la somme des carrés des deux coordonnées de la vitesse.")
+    else:
+        indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
+          </script>
+        </div>
+        <p class="valider-prof"><button class="pp-btn discret" type="button" data-deverrouiller>🔓 Valider l'étape (code du professeur)</button></p>
+      </article>
+      </div>
+    </div>
+    <!-- ÉTAPES PYTHON : fin -->
   </div>
 </section>
 
 </main>
 
+<button class="btn prim" id="bMesures" type="button" hidden aria-expanded="false" aria-controls="panneauMesures">📋 Mesures</button>
+<aside id="panneauMesures" hidden aria-label="Vos mesures">
+  <div class="pm-barre">
+    <b>Vos mesures</b> <span class="note" style="margin:0">point décimal, comme en Python</span>
+    <span class="pm-boutons"><button class="btn petit" type="button" data-taille="petit">Programme en grand</button><button class="btn petit" type="button" data-taille="grand">Mesures en grand</button><button class="btn petit" type="button" id="bFermerMesures" aria-label="Fermer les mesures">✕</button></span>
+  </div>
+  <div class="mesures-zone" id="tablePy"></div>
+</aside>
 <footer class="pied">©2026 Loïc Van Hoorde – CC BY-NC 4.0 · Choix pédagogiques, conception, relecture et correction : Loïc Van Hoorde. Développement et mise en forme assistés par Claude (Claude Opus 5.5, Anthropic). · Votre vidéo reste dans la tablette : rien n'est enregistré ni envoyé.</footer>
 
 <script>
@@ -1915,7 +2169,7 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.latis-menu-a
 $('fichier').addEventListener('change', (e) => {
   $('menuFichiers').hidden = true;
   const f = e.target.files && e.target.files[0];
-  if (f) charger(URL.createObjectURL(f), f.name);
+  if (f) { fichierSource = f; charger(URL.createObjectURL(f), f.name); }
   e.target.value = '';
 });
 // ?video=essai : vidéo simulée des tests (essai/), jamais proposée aux élèves
@@ -1965,7 +2219,7 @@ async function verifierSecours() {
     const sb = await window.RESONANCE.chargerClient();
     ({ data: { session } } = await sb.auth.getSession());
     if (!session) return secours(false, 'connectez-vous à Résonance');
-    if (window.RESONANCE.role(session) === 'prof') return secours(true);
+    if (window.RESONANCE.role(session) === 'prof') { ouvrirTP12(); return secours(true); }
     const { data, error } = await sb.from('ressources_tp').select('ouverte_a').eq('ressource', TP === 12 ? 'tp12-video' : 'tp11-video').maybeSingle();
     if (error || !data) return secours(false, 'pas encore ouverte par le professeur');
     const quand = new Date(data.ouverte_a), reste = quand.getTime() - Date.now();
@@ -1978,8 +2232,24 @@ async function verifierSecours() {
 verifierSecours();
 
 // Le TP choisi (?tp=11 par défaut, ?tp=12) : textes de la page et programmes Python du TP
+// Le TP12 n'ouvre qu'à la fin de la séance du TP11 (mercredi 2/12/2026, 8 h 15 – 9 h 55) : sinon les élèves
+// passeraient de l'un à l'autre. Avant : onglet masqué et page TP12 fermée, sauf enseignant connecté ou code.
+const OUVERTURE_TP12 = new Date('2026-12-02T10:00:00+01:00');
+let tp12Autorise = Date.now() >= OUVERTURE_TP12.getTime();
+function ouvrirTP12() {
+  tp12Autorise = true;
+  $('ongletTP12').hidden = false;
+  if (document.body.classList.contains('tp-ferme')) { document.body.classList.remove('tp-ferme'); $('tpFerme').hidden = true; restaurer(); }
+}
+if (!tp12Autorise) setTimeout(BASE_TP12_LIRE, 0);   // BASE est déclarée plus bas dans le script
+function BASE_TP12_LIRE() { BASE.lire('tp12-ouvert').then((v) => { if (v) ouvrirTP12(); }); }
+$('bCodeTP12').addEventListener('click', async () => {
+  if (await codeProfesseur('Code du professeur, pour ouvrir le TP12 sur cette tablette :')) { BASE.ecrire('tp12-ouvert', true); ouvrirTP12(); }
+});
 (function appliquerTP() {
   $('ongletTP' + TP).setAttribute('aria-current', 'page');
+  $('ongletTP12').hidden = !tp12Autorise;
+  if (TP === 12 && !tp12Autorise) { document.body.classList.add('tp-ferme'); $('tpFerme').hidden = false; }
   for (const b of document.querySelectorAll('[data-tp]')) b.hidden = b.dataset.tp !== String(TP);
   if (TP !== 12) return;
   document.title = 'Pointage vidéo · TP12 Chute parabolique · Résonance';
@@ -1990,16 +2260,27 @@ verifierSecours();
 })();
 // Téléchargée entière puis ouverte depuis la mémoire : sans requêtes partielles (Range),
 // un navigateur ne sait pas se déplacer dans une vidéo en cours de chargement.
-$('bEssai').addEventListener('click', async () => {
-  $('menuFichiers').hidden = true;
+let fichierSource = null;
+async function ouvrirSecours(restaurer) {
   const [src, nom, fps] = VIDEO_SECOURS;
+  fichierSource = null;
   consigne('Téléchargement de la vidéo du TP…');
   try {
     const r = await fetch(src);
     if (!r.ok) throw new Error(r.status);
-    charger(URL.createObjectURL(await r.blob()), nom, fps);
-  } catch (e) { consigne("La vidéo du TP n'a pas pu être téléchargée. Vérifiez la connexion, puis réessayez."); }
-});
+    if (!(await charger(URL.createObjectURL(await r.blob()), nom, fps))) return;
+  } catch (e) { consigne("La vidéo du TP n'a pas pu être téléchargée. Vérifiez la connexion, puis réessayez."); return; }
+  enregistrerVideo({ type: 'secours' });
+  // TP11 : la figurine n'apparaît entière qu'à l'image 156 ; seules la chute et l'entrée dans l'eau répondent à la
+  // problématique : un point par image jusqu'à l'arrêt (image 180 environ), 25 points (M. Van Hoorde, 30/11/2026).
+  if (!restaurer && !ESSAI && TP === 11) {
+    etat.pas = 1; $('pas').value = '1';
+    await allerA(156);
+    consigne('Vidéo du TP prête, placée sur l\'image 156 (la figurine entière vient d\'apparaître). Étalonnez, puis pointez chaque image jusqu\'à l\'arrêt de la figurine dans l\'eau (vers l\'image 180).');
+    majTout();
+  }
+}
+$('bEssai').addEventListener('click', () => { $('menuFichiers').hidden = true; ouvrirSecours(false); });
 
 function construireScene() {
   cadre.classList.remove('vide');
@@ -2029,13 +2310,13 @@ async function charger(src, nom, fpsConnu) {
     await new Promise((ok, ko) => { video.onloadedmetadata = ok; video.onerror = () => ko(new Error('illisible')); video.load(); });
   } catch (e) {
     consigne('Cette vidéo ne peut pas être lue par le navigateur. Filmez à nouveau depuis <i>Fichiers</i>, ou utilisez la vidéo du TP.');
-    return;
+    return false;
   }
   calque.width = video.videoWidth; calque.height = video.videoHeight;
   etat.fps = fpsConnu || await detecterFps();
   etat.nom = nom;
   majNombreImages();
-  if (video.videoWidth * video.videoHeight > 1280 * 720 && !(await reduire())) return;
+  if (video.videoWidth * video.videoHeight > 1280 * 720 && !(await reduire())) return false;
   $('curseur').hidden = false; $('bFps').hidden = false;
   ajusterTaille();
   await allerA(0);
@@ -2044,6 +2325,24 @@ async function charger(src, nom, fpsConnu) {
     : '';
   consigne("Séquence prête. <i>Sélection de l'origine</i>, puis <i>Sélection de l'étalon</i> et sa longueur, puis <i>Sélection manuelle des points</i> à partir de l'image du lâcher.");
   majTout();
+  if (fichierSource) enregistrerVideo(etat.images
+    ? { type: 'fichier', nom, fps: etat.fps, images: etat.images, largeur: calque.width, hauteur: calque.height }
+    : { type: 'fichier', nom, fps: etat.fps, blob: fichierSource });
+  return true;
+}
+// Vidéo réduite retrouvée dans la tablette : on travaille directement sur ses images.
+async function chargerImages(images, nom, fps, largeur, hauteur) {
+  if (!video) construireScene();
+  reinitialiser();
+  etat.images = images; etat.fps = fps; etat.nom = nom;
+  ecran.width = largeur; ecran.height = hauteur; calque.width = largeur; calque.height = hauteur;
+  video.hidden = true; ecran.hidden = false;
+  majNombreImages();
+  $('curseur').hidden = false; $('bFps').hidden = false;
+  ajusterTaille();
+  await allerA(0);
+  majTout();
+  return true;
 }
 function reinitialiser() {
   etat.images = null; courante = null;
@@ -2113,7 +2412,7 @@ async function detecterFps() {
   return Math.abs(proche - brut) / brut < 0.04 ? proche : Math.round(brut * 100) / 100;
 }
 function majNombreImages() {
-  etat.nImages = Math.max(1, Math.round(video.duration * etat.fps));
+  etat.nImages = etat.images ? etat.images.length : Math.max(1, Math.round(video.duration * etat.fps));
   $('curseur').max = String(etat.nImages - 1);
   $('titreFenetre').textContent = 'Séquence vidéo - ' + etat.nom + ' - ';
   $('bFps').textContent = fpsTexte() + ' images/s';
@@ -2122,6 +2421,7 @@ $('bFps').addEventListener('click', () => {
   const v = nombre(prompt("Nombre d'images par seconde de la vidéo (réglage de la caméra) :", fpsTexte()));
   if (v && v > 0 && v <= 1000) {
     etat.fps = v; majNombreImages();
+    if (etat.images && !video.currentSrc) { consigne('La cadence ne peut plus être changée sur cette vidéo : rouvrez-la avec <i>Fichiers</i>.'); return; }
     if (etat.images) {
       if (etat.points.size && !confirm('Changer la cadence refait la préparation de la vidéo et efface les points. Continuer ?')) return;
       etat.points.clear(); etat.historique = []; etat.images = null; video.hidden = false; ecran.hidden = true;
@@ -2165,7 +2465,7 @@ $('bM1').addEventListener('click', () => allerA(etat.image - 1));
 $('bP1').addEventListener('click', () => allerA(etat.image + 1));
 $('bFin').addEventListener('click', () => allerA(etat.nImages - 1));
 document.addEventListener('keydown', (e) => {
-  if (!video || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.closest('.cm-editor')) return;
+  if (!video || etat.mode === 'pointer' || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.closest('.cm-editor')) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); allerA(etat.image + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); allerA(etat.image - 1); }
 });
@@ -2191,7 +2491,11 @@ $('bLire').addEventListener('click', async () => {
 $('bStop').addEventListener('click', () => { if (minuterieLecture) { clearInterval(minuterieLecture); minuterieLecture = null; } if (video) video.pause(); });
 
 function premierPoint() { let p = null; for (const k of etat.points.keys()) if (p === null || k < p) p = k; return p; }
-function tDe(img) { const t0 = premierPoint(); return t0 == null ? null : (img - t0) / etat.fps; }
+// Temps des points : k × Δt, avec Δt = pas / fps arrondi à 3 chiffres significatifs, pour que l'écart entre deux
+// dates du tableau soit toujours le même (sinon 1/30 s affiché 0,0333 puis 0,0334…). Δt est constant par construction :
+// le pointage n'avance que par pas réguliers, et le pas ne change plus une fois le premier point posé.
+const dtAffiche = () => Number((etat.pas / etat.fps).toPrecision(3));
+function tDe(img) { const t0 = premierPoint(); return t0 == null ? null : Math.round((img - t0) / etat.pas) * dtAffiche(); }
 function majLecture() {
   $('curseur').value = String(etat.image);
   $('infoImage').textContent = 'Image ' + etat.image + '/' + (etat.nImages - 1);
@@ -2201,9 +2505,9 @@ function majLecture() {
 
 // ---------------------------------------------------------------- taille
 function ajusterTaille() {
-  if (!video || !video.videoWidth) return;
+  if (!calque || !calque.width || !calque.height) return;
   const hauteurMax = Math.max(240, window.innerHeight * 0.68);
-  const base = Math.min(cadre.clientWidth, hauteurMax * video.videoWidth / video.videoHeight);
+  const base = Math.min(cadre.clientWidth, hauteurMax * calque.width / calque.height);
   scene.style.width = Math.round(base) + 'px';
   dessiner();
 }
@@ -2342,6 +2646,12 @@ function changerMode(m) {
   };
   consigne(textes[etat.mode], etat.mode !== 'aucun');
   majModeBoutons(); dessiner();
+  // reprise du pointage : on repart sur la grille régulière, juste après le dernier point
+  if (etat.mode === 'pointer' && etat.points.size) {
+    const suivante = Math.max(...etat.points.keys()) + etat.pas;
+    if (suivante <= etat.nImages - 1) allerA(suivante);
+    else consigne('Le dernier point est déjà sur la dernière image utilisable.', true);
+  }
 }
 function majModeBoutons() {
   const p = etat.mode === 'pointer';
@@ -2351,6 +2661,10 @@ function majModeBoutons() {
   $('bEchelle').setAttribute('aria-pressed', String(etat.mode === 'echelle'));
   // comme dans Latis Pro : origine et étalon grisés pendant la sélection manuelle
   $('bOrigine').disabled = p; $('bEchelle').disabled = p;
+  // pendant la sélection manuelle, la vidéo n'avance que par le pointage : Δt reste constant
+  for (const id of ['bDebut', 'bM1', 'bP1', 'bFin', 'curseur', 'bLire']) $(id).disabled = p;
+  $('pas').disabled = p || etat.points.size > 0;
+  $('pas').title = etat.points.size ? 'Le pas ne peut plus changer : Nouvelle étude pour recommencer.' : '';
   if (scene) scene.classList.toggle('vise', etat.mode !== 'aucun');
 }
 $('bOrigine').addEventListener('click', () => changerMode('origine'));
@@ -2378,7 +2692,8 @@ $('bEffacer').addEventListener('click', () => {
   if (!video || !confirm('Nouvelle étude : effacer les points, l\'origine et l\'étalon ?')) return;
   reinitialiser(); $('longueur').value = ''; majTout(); consigne('Nouvelle étude.');
 });
-window.addEventListener('beforeunload', (e) => { if (etat.points.size) { e.preventDefault(); e.returnValue = ''; } });
+function retenir(e) { if (etat.points.size && !document.hidden) { e.preventDefault(); e.returnValue = ''; } }
+window.addEventListener('beforeunload', retenir);
 
 // ---------------------------------------------------------------- courbes Mouvement X, Mouvement Y
 function mesures() {
@@ -2399,7 +2714,7 @@ function mesures() {
   });
 }
 function modeStat(l) { const c = new Map(); for (const v of l) c.set(v, (c.get(v) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0][0]; }
-function decT() { const dt = etat.pas / etat.fps; return Math.abs(Math.round(dt * 1000) - dt * 1000) < 1e-6 ? 3 : 4; }
+function decT() { const d = (String(dtAffiche()).split('.')[1] || '').length; return Math.max(2, d); }
 
 function tableHTML(m, sep) {
   if (!m.length) return '<p class="vide-mes">Aucun point pour l\'instant.</p>';
@@ -2425,7 +2740,8 @@ function majTout() {
   $('exportNote').textContent = n && manque.length ? 'Il manque ' + manque.join(', ') + ' : Mouvement X et Mouvement Y ne sont pas encore calculés.'
     : sauts ? '⚠ ' + sauts + ' écart' + (sauts > 1 ? 's' : '') + ' inhabituel' + (sauts > 1 ? 's' : '') + ' entre deux images pointées : la durée entre deux points n\'est pas constante.' : '';
   $('exportNote').classList.toggle('attention', !!(sauts || manque.length));
-  majLecture(); dessiner();
+  majLecture(); dessiner(); majModeBoutons();
+  sauver();
 }
 $('point').addEventListener('change', majTout);
 
@@ -2494,32 +2810,53 @@ $('bImage').addEventListener('click', () => {
 });
 
 /* =====================================================================================
-   TEST DE POSITIONNEMENT (8 questions, inspirées des niveaux 1 à 3 du parcours Python)
+   TEST DE POSITIONNEMENT : 8 questions par TP, inspirées des niveaux 1 à 3 du parcours Python.
+   Les réponses sont mélangées à chaque affichage.
    ===================================================================================== */
-const QUESTIONS = [
+const QUESTIONS_11 = [
   { q: 'Qu\'affiche ce programme ?', code: "y = [0.52, 0.47, 0.40]\nprint(y[1])", opts: ['0.52', '0.47', '0.40', 'y[1]', 'IndexError', '[0.52, 0.47]'], bonne: 1,
     expl: 'Les indices commencent à 0 : y[0] vaut 0.52, y[1] vaut 0.47.' },
   { q: 'Que vaut len(t) ?', code: "t = [0.0, 0.04, 0.08, 0.12]", opts: ['3', '4', '0.12', '5', '0.24', 'une erreur'], bonne: 1,
     expl: 'len donne le nombre de valeurs de la liste : 4.' },
-  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\ny = np.array([1.0, 2.0])\nprint(2 * y)", opts: ['[2. 4.]', '[1.0, 2.0, 1.0, 2.0]', '[2. 2.]', '6.0', '[1. 2. 1. 2.]', 'une erreur'], bonne: 0,
-    expl: 'Un calcul sur un tableau numpy porte sur chaque valeur. Avec une liste, 2 * y aurait répété la liste.' },
+  { q: 'Qu\'affiche ce programme ?', code: "dt = 0.1\nt = []\nfor i in range(3):\n    t.append(i * dt)\nprint(t)", opts: ['[0.0, 0.1, 0.2]', '[0.1, 0.2, 0.3]', '[0, 1, 2]', '0.2', '[0.0, 0.1, 0.2, 0.3]', 'une erreur'], bonne: 0,
+    expl: 'range(3) donne 0, 1, 2 : les dates 0 × 0,1, 1 × 0,1 et 2 × 0,1.' },
   { q: 'Quelle ligne trace y en fonction de t, avec des points non reliés ?', code: null, opts: ["plt.plot(t, y, 'o')", "plt.plot(y, t, 'o')", 'plt.plot(t, y)', "plt.plot(t; y; 'o')", "plt.show(t, y, 'o')", "plot(t, y, 'o')"], bonne: 0,
     expl: "plt.plot(abscisses, ordonnées, style) : t d'abord, y ensuite ; le style 'o' (ou '+') dessine des points sans les relier." },
   { q: 'Qu\'affiche ce programme ?', code: "v = []\nfor i in range(3):\n    v.append(2 * i)\nprint(v)", opts: ['[2, 4, 6]', '[0, 2, 4]', '[0, 2, 4, 6]', '4', '[0, 1, 2]', 'une erreur'], bonne: 1,
     expl: 'range(3) donne 0, 1, 2 ; on ajoute 2 × i à chaque tour : [0, 2, 4].' },
   { q: 'La liste y contient 10 positions. Combien de valeurs contient vy à la fin ?', code: "vy = []\nfor i in range(len(y) - 1):\n    vy.append((y[i + 1] - y[i]) / dt)", opts: ['10', '9', '8', '11', '1', 'une erreur'], bonne: 1,
     expl: 'range(9) donne 9 tours : une vitesse par intervalle entre deux positions, soit une de moins que de positions.' },
-  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\ny = np.array([5, 7, 10, 14])\nprint(y[1:] - y[:-1])", opts: ['[2 3 4]', '[7 10 14]', '[2 3 4 14]', '[-2 -3 -4]', '9', 'une erreur'], bonne: 0,
-    expl: 'y[1:] vaut [7 10 14] et y[:-1] vaut [5 7 10] : leur différence donne les écarts successifs [2 3 4].' },
-  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\nm = 0.1\nv = np.array([1.0, 2.0])\nprint(0.5 * m * v ** 2)", opts: ['[0.05 0.2 ]', '[0.1 0.2]', '[0.05 0.1 ]', '0.25', '[0.025 0.1 ]', 'une erreur'], bonne: 0,
-    expl: 'v ** 2 vaut [1. 4.] ; multiplié par 0,5 × 0,1 = 0,05, cela donne [0.05 0.2] : deux énergies cinétiques d\'un coup.' },
+  { q: 'Qu\'affiche ce programme ?', code: "y = [5, 7, 10, 14]\nprint(y[-1], len(y[:-1]))", opts: ['14 3', '5 3', '14 4', '10 3', '14 2', 'une erreur'], bonne: 0,
+    expl: 'y[-1] est la dernière valeur (14) ; y[:-1] est la liste sans la dernière valeur, soit 3 valeurs.' },
+  { q: 'Qu\'affiche ce programme ?', code: "m = 0.1\nv = 2.0\nprint(0.5 * m * v ** 2)", opts: ['0.2', '0.1', '0.4', '0.01', '2.0', 'une erreur'], bonne: 0,
+    expl: 'v ** 2 vaut 4,0 ; 0,5 × 0,1 × 4,0 = 0,2 : l\'énergie cinétique, en joules.' },
 ];
-let numQ = 0, score = 0;
+const QUESTIONS_12 = [
+  { q: 'Qu\'affiche ce programme ?', code: "x = [0.10, 0.35, 0.60]\nprint(x[2])", opts: ['0.6', '0.35', '0.1', 'x[2]', 'IndexError', '[0.1, 0.35]'], bonne: 0,
+    expl: 'Les indices commencent à 0 : x[2] est la troisième valeur, 0.6.' },
+  { q: 'La liste x contient 12 positions. Combien de valeurs contient vx à la fin ?', code: "vx = []\nfor i in range(len(x) - 1):\n    vx.append((x[i + 1] - x[i]) / dt)", opts: ['12', '11', '10', '13', '1', 'une erreur'], bonne: 1,
+    expl: 'range(11) donne 11 tours : une vitesse par intervalle entre deux positions.' },
+  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\nprint(np.sqrt(3 ** 2 + 4 ** 2))", opts: ['5.0', '7.0', '25.0', '12.0', '3.5', 'une erreur'], bonne: 0,
+    expl: '3² + 4² = 25, et √25 = 5 : c\'est ainsi qu\'on calcule une norme à partir de deux coordonnées.' },
+  { q: 'Quelle ligne trace la trajectoire, y en fonction de x, avec des points non reliés ?', code: null, opts: ["plt.plot(x, y, '+')", "plt.plot(y, x, '+')", "plt.plot(t, y, '+')", 'plt.plot(x, y)', "plt.plot(x; y; '+')", "plt.show(x, y)"], bonne: 0,
+    expl: "plt.plot(abscisses, ordonnées, style) : pour la trajectoire, x en abscisse, y en ordonnée." },
+  { q: 'Qu\'affiche ce programme ?', code: "x = [0.0, 0.25, 0.50]\nd = []\nfor i in range(len(x) - 1):\n    d.append(x[i + 1] - x[i])\nprint(d)", opts: ['[0.25, 0.25]', '[0.25, 0.5]', '[0.0, 0.25]', '0.5', '[0.25, 0.25, 0.25]', 'une erreur'], bonne: 0,
+    expl: 'Deux tours de boucle : 0,25 − 0 puis 0,50 − 0,25.' },
+  { q: 'Que dessine plt.quiver(1, 2, 3, 0) ?', code: null, opts: ['une flèche horizontale de longueur 3, partant du point (1 ; 2)', 'une flèche du point (1 ; 2) au point (3 ; 0)', 'quatre points', 'une flèche verticale de longueur 3', 'un segment de (1 ; 3) à (2 ; 0)', 'une erreur'], bonne: 0,
+    expl: 'plt.quiver(X, Y, U, V) : une flèche partant de (X ; Y), de coordonnées (U ; V) ; ici (3 ; 0), horizontale.' },
+  { q: 'Qu\'affiche ce programme ?', code: "vx = [2.0, 2.0]\nvy = [3.0, 1.0]\nprint(vx[1] ** 2 + vy[1] ** 2)", opts: ['5.0', '13.0', '4.0', '2.0', '9.0', 'une erreur'], bonne: 0,
+    expl: '2,0² + 1,0² = 5,0 : c\'est v², le carré de la norme de la vitesse.' },
+  { q: 'Qu\'affiche ce programme ?', code: "ay = [-9.7, -9.9, -9.8]\nprint(round(sum(ay) / len(ay), 1))", opts: ['-9.8', '-29.4', '-9.7', '9.8', '-3.3', 'une erreur'], bonne: 0,
+    expl: 'La somme vaut −29,4, divisée par 3 valeurs : la moyenne −9,8.' },
+];
+const QUESTIONS = TP === 12 ? QUESTIONS_12 : QUESTIONS_11;
+let numQ = 0, score = 0, ordre = [];
 const NIVEAUX = {
-  ece: { titre: 'Niveau ECE', badge: 'attendu à l\'ECE', texte: 'Listes et boucles : le programme est presque complet, vous écrivez les formules.' },
-  confirme: { titre: 'Niveau confirmé', badge: 'dans le programme', texte: 'numpy, tranches, méthode centrée, vecteurs : davantage de code à écrire.' },
-  audela: { titre: 'Au-delà du programme', badge: 'hors programme', texte: 'Fonctions, sous-figures, modèle parabolique, force de l\'eau : attendus du supérieur.' },
+  ece: { titre: 'Niveau ECE', badge: 'attendu à l\'ECE', texte: 'Le programme est donné : vous complétez les mesures et les formules.' },
+  confirme: { titre: 'Niveau confirmé', badge: 'dans le programme', texte: 'Le même programme, mais vous écrivez aussi les tracés : plt.plot, axes, titre.' },
+  audela: { titre: 'Au-delà du programme', badge: 'hors programme', texte: 'Seuls les commentaires des parties sont donnés : vous écrivez tout le programme.' },
 };
+function melanger(n) { const o = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 function afficherQuestion() {
   const Q = QUESTIONS[numQ], z = $('testQuestion');
   z.innerHTML = '';
@@ -2527,30 +2864,30 @@ function afficherQuestion() {
   z.append(p('q-num', 'Question ' + (numQ + 1) + ' / ' + QUESTIONS.length), p('q-texte', Q.q));
   if (Q.code) { const pre = document.createElement('pre'); pre.textContent = Q.code; z.append(pre); }
   const opts = document.createElement('div'); opts.className = 'opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', 'Réponses possibles');
-  Q.opts.forEach((o, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = o;
+  ordre = melanger(Q.opts.length);
+  for (const i of ordre) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = Q.opts[i]; b.dataset.i = i;
     b.addEventListener('click', () => repondre(i, opts));
     opts.append(b);
-  });
+  }
   z.append(opts);
   opts.querySelector('button').focus({ preventScroll: true });
 }
 function repondre(i, opts) {
   const Q = QUESTIONS[numQ];
-  const boutons = [...opts.querySelectorAll('button')];
-  boutons.forEach((b, j) => { b.disabled = true; if (j === Q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux'); });
+  for (const b of opts.querySelectorAll('button')) { b.disabled = true; const j = +b.dataset.i; if (j === Q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux'); }
   if (i === Q.bonne) score++;
   const z = $('testQuestion');
   const ex = document.createElement('p'); ex.className = 'expl'; ex.setAttribute('role', 'status');
   ex.textContent = (i === Q.bonne ? 'Juste. ' : 'Pas tout à fait. ') + Q.expl;
   const suite = document.createElement('button'); suite.type = 'button'; suite.className = 'btn prim'; suite.style.marginTop = '12px';
   suite.textContent = numQ < QUESTIONS.length - 1 ? 'Question suivante' : 'Voir mon niveau';
-  suite.addEventListener('click', () => { numQ++; if (numQ < QUESTIONS.length) afficherQuestion(); else bilan(); });
+  suite.addEventListener('click', () => { numQ++; if (numQ < QUESTIONS.length) afficherQuestion(); else bilan(true); });
   z.append(ex, suite);
   suite.focus({ preventScroll: true });
 }
-function bilan() {
-  $('testQuestion').hidden = true;
+function bilan(nouveau) {
+  $('testAccueil').hidden = true; $('testQuestion').hidden = true;
   const reco = score >= 7 ? 'audela' : score >= 5 ? 'confirme' : 'ece';
   const z = $('testBilan'); z.hidden = false; z.innerHTML = '';
   const t = document.createElement('p'); t.style.margin = '0';
@@ -2567,25 +2904,191 @@ function bilan() {
   const refaire = document.createElement('button'); refaire.type = 'button'; refaire.className = 'btn'; refaire.style.marginTop = '12px'; refaire.textContent = '↺ Refaire le test';
   refaire.addEventListener('click', () => { numQ = 0; score = 0; z.hidden = true; $('testQuestion').hidden = false; afficherQuestion(); });
   z.append(t, grille, refaire);
-  ouvrirNiveau(reco);
+  sauve.test = { score };
+  if (nouveau) ouvrirNiveau(reco); else sauver();
 }
 $('bTest').addEventListener('click', () => { $('testAccueil').hidden = true; $('testQuestion').hidden = false; numQ = 0; score = 0; afficherQuestion(); });
 
-// Le moteur Python (parcours.js : Pyodide dans un worker) n'est chargé qu'ici, au premier niveau ouvert :
-// le pointage seul ne télécharge rien.
-let moteur = null;
-function ouvrirNiveau(cle) {
-  $('zonePython').hidden = false;
-  for (const n of Object.keys(NIVEAUX)) $('niv-' + n).hidden = n !== cle;
-  for (const b of document.querySelectorAll('.carte-niv')) b.setAttribute('aria-pressed', String(b.dataset.niveau === cle));
+/* =====================================================================================
+   NIVEAUX ET ÉTAPES PYTHON
+   Le moteur Python (parcours.js : Pyodide dans un worker) n'est chargé qu'à l'ouverture d'un niveau.
+   Les étapes s'ouvrent l'une après l'autre : la suivante apparaît quand la précédente est validée
+   (vérification automatique, ou code du professeur), et commence par le code validé de l'élève.
+   ===================================================================================== */
+let moteur = null, niveauOuvert = null;
+const etapesDe = (niv) => [...document.querySelectorAll('#niv-' + niv + ' [data-tp="' + TP + '"] article.etape-py')];
+const blocDe = (exo) => exo.querySelector('.py');
+const codeDe = (exo) => { const b = blocDe(exo); return b && b.ppVue ? b.ppVue.state.doc.toString() : ''; };
+const modeleDe = (exo) => exo.querySelector('textarea.py-code').value;
+function chargerMoteur() {
   if (!moteur) moteur = import('../python/parcours.js').catch(() => {
     document.querySelector('.pp-statut').textContent = "Python n'a pas pu se charger. Rechargez la page.";
   });
-  // éditeurs créés pendant que le niveau était masqué : leur demander de se remesurer
-  moteur.then(() => requestAnimationFrame(() => {
+  return moteur;
+}
+function ouvrirNiveau(cle) {
+  niveauOuvert = cle; sauve.niveau = cle;
+  $('zonePython').hidden = false; $('bMesures').hidden = false;
+  for (const n of Object.keys(NIVEAUX)) $('niv-' + n).hidden = n !== cle;
+  if (TP === 12) for (const e of etapesDe(cle)) e.hidden = false;   // TP noté : on peut tout lire à l'avance
+  for (const b of document.querySelectorAll('.carte-niv')) b.setAttribute('aria-pressed', String(b.dataset.niveau === cle));
+  sauver();
+  return chargerMoteur().then(() => requestAnimationFrame(() => {
     for (const b of document.querySelectorAll('#niv-' + cle + ' .py')) if (b.ppVue) b.ppVue.requestMeasure();
   }));
 }
+function ouvrirEtapeSuivante(exo, defiler) {
+  const liste = etapesDe(niveauOuvert), i = liste.indexOf(exo), suivante = liste[i + 1];
+  if (!suivante) return;
+  const deja = sauve.etapes[suivante.id];
+  if (deja && (deja.depart || deja.touche)) return;      // déjà ouverte, ou modifiée par l'élève : on n'écrase rien
+  suivante.hidden = false;
+  const depart = codeDe(exo).replace(/\s+$/, '') + '\n\n' + modeleDe(suivante).replace(/^\n+/, '');
+  if (blocDe(suivante).ppDefinirDepart) blocDe(suivante).ppDefinirDepart(depart);
+  sauve.etapes[suivante.id] = { depart, code: depart, valide: false };
+  requestAnimationFrame(() => { if (blocDe(suivante).ppVue) blocDe(suivante).ppVue.requestMeasure(); if (defiler) suivante.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  sauver();
+}
+function validerEtape(exo, defiler) {
+  sauve.etapes[exo.id] = Object.assign(sauve.etapes[exo.id] || {}, { code: codeDe(exo), valide: true });
+  exo.classList.add('validee');
+  ouvrirEtapeSuivante(exo, defiler);
+}
+document.addEventListener('pp:reussi', (e) => {
+  const exo = document.getElementById(e.detail && e.detail.exo);
+  if (exo && exo.classList.contains('etape-py')) validerEtape(exo, true);
+});
+// Le professeur valide une étape à la main (vérification trop stricte, élève bloqué…)
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-deverrouiller]');
+  if (!b) return;
+  const exo = b.closest('article.etape-py');
+  if (!(await codeProfesseur('Code du professeur, pour valider cette étape :'))) return;
+  if (window.ppProgression) window.ppProgression.marquerReussi(exo.id);
+  validerEtape(exo, true);
+});
+async function codeProfesseur(question) {
+  const code = prompt(question);
+  if (!code) return false;
+  try { if ((await empreinte(code.trim().toLowerCase())) === EMPREINTE_CODE_PROF) return true; } catch (e) { /* sans crypto */ }
+  alert('Code incorrect.');
+  return false;
+}
+
+/* ---------- les mesures à côté du programme (écran partagé) ---------- */
+function partager(taille) {
+  document.body.classList.remove('split-petit', 'split-grand');
+  $('panneauMesures').hidden = !taille;
+  if (taille) document.body.classList.add('split-' + taille);
+  $('bMesures').setAttribute('aria-expanded', String(!!taille));
+  for (const b of document.querySelectorAll('.py')) if (b.ppVue) b.ppVue.requestMeasure();
+}
+$('bMesures').addEventListener('click', () => partager($('panneauMesures').hidden ? 'petit' : null));
+for (const b of document.querySelectorAll('#panneauMesures [data-taille]')) b.addEventListener('click', () => partager(b.dataset.taille));
+$('bFermerMesures').addEventListener('click', () => partager(null));
+
+/* =====================================================================================
+   SAUVEGARDE DANS LA TABLETTE (IndexedDB) : un rechargement de la page ne perd rien.
+   Vidéo (fichier d'origine, ou images réduites), étalonnage, points, niveau, code de chaque étape.
+   Rien ne quitte la tablette. Une base par appareil ; une entrée par TP.
+   ===================================================================================== */
+const sauve = { etapes: {} };
+const BASE = (() => {
+  let db = null;
+  const ouvrir = () => db || (db = new Promise((ok, ko) => {
+    const r = indexedDB.open('pointage-video', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('tp');
+    r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+  }));
+  const tx = async (mode, f) => { const d = await ouvrir(); return new Promise((ok, ko) => { const t = d.transaction('tp', mode); const r = f(t.objectStore('tp')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); };
+  return {
+    lire: (k) => tx('readonly', (s) => s.get(k)).catch(() => null),
+    ecrire: (k, v) => tx('readwrite', (s) => s.put(v, k)).catch(() => null),
+    effacer: (k) => tx('readwrite', (s) => s.delete(k)).catch(() => null),
+  };
+})();
+const CLE = ESSAI ? 'essai' : 'tp' + TP;
+let minuterieSauve = null, restauration = false;
+function sauver() {
+  if (restauration) return;
+  clearTimeout(minuterieSauve);
+  minuterieSauve = setTimeout(() => {
+    sauve.calage = {
+      origine: etat.origine, echelle: etat.echelle, longueur: $('longueur').value, sx: etat.sx, sy: etat.sy, relatif: etat.relatif,
+      pas: etat.pas, fps: etat.fps, image: etat.image, points: [...etat.points.entries()],
+    };
+    for (const exo of document.querySelectorAll('article.etape-py:not([hidden])')) {
+      if (!blocDe(exo).ppVue) continue;
+      const code = codeDe(exo);
+      sauve.etapes[exo.id] = Object.assign(sauve.etapes[exo.id] || {}, { code, touche: code.trim() !== modeleDe(exo).trim() });
+    }
+    sauve.maj = Date.now();
+    BASE.ecrire(CLE, JSON.parse(JSON.stringify(sauve)));
+  }, 400);
+}
+setInterval(() => { if (niveauOuvert) sauver(); }, 5000);
+function enregistrerVideo(source) { if (!restauration) BASE.ecrire(CLE + '-video', source); }
+
+// Le TP12 est noté : ce qui a été fait avant la séance (mercredi 9/12/2026, 8 h 15) ne doit pas le jour même.
+const SEANCE_TP12 = new Date('2026-12-09T08:00:00+01:00').getTime();
+async function effacerTravail() { await BASE.effacer(CLE); await BASE.effacer(CLE + '-video'); }
+$('bZero').addEventListener('click', async () => {
+  if (!confirm('Repartir de zéro : la vidéo, le pointage et le code de ce TP seront effacés de cette tablette. Continuer ?')) return;
+  window.removeEventListener('beforeunload', retenir);
+  await effacerTravail(); location.reload();
+});
+async function restaurer() {
+  let s = await BASE.lire(CLE);
+  if (TP === 12 && !ESSAI && s && (s.maj || 0) < SEANCE_TP12 && Date.now() >= SEANCE_TP12) {
+    await effacerTravail(); s = null;
+    consigne('Jour du TP : l\'outil repart de zéro. Ouvrez la vidéo avec <i>Fichiers</i>.');
+  }
+  const v = s ? await BASE.lire(CLE + '-video') : null;
+  if (!s && !v) return;
+  restauration = true;
+  try {
+    if (v) {
+      if (v.type === 'secours') await ouvrirSecours(true);
+      else if (v.images) await chargerImages(v.images, v.nom, v.fps, v.largeur, v.hauteur);
+      else if (v.blob) await charger(URL.createObjectURL(v.blob), v.nom, v.fps);
+    }
+    if (s && s.calage && video) {
+      const c = s.calage;
+      Object.assign(etat, { origine: c.origine, echelle: c.echelle, sx: c.sx, sy: c.sy, relatif: c.relatif, pas: c.pas || 1 });
+      etat.points = new Map(c.points || []);
+      $('longueur').value = c.longueur || '';
+      $('pas').value = String(etat.pas);
+      for (const x of document.querySelectorAll('.axe')) x.setAttribute('aria-checked', String(+x.dataset.sx === etat.sx && +x.dataset.sy === etat.sy));
+      for (const r of document.querySelectorAll('input[name=deplacement]')) r.checked = r.value === (etat.relatif ? 'relatif' : 'absolu');
+      majModeBoutons();
+      await allerA(c.image || 0);
+      majTout();
+      if (etat.points.size) consigne('Pointage retrouvé : ' + etat.points.size + ' points. Vous pouvez continuer.');
+    }
+    if (s) {
+      Object.assign(sauve, s); sauve.etapes = s.etapes || {};
+      if (s.test) { score = s.test.score; bilan(false); }
+      if (s.niveau) {
+        await ouvrirNiveau(s.niveau);
+        await new Promise((ok) => setTimeout(ok, 50));
+        for (const exo of etapesDe(s.niveau)) {
+          const e = sauve.etapes[exo.id];
+          if (!e) continue;
+          exo.hidden = false;
+          if (TP === 12 && !e.touche && !e.depart) continue;   // étape seulement lue : on garde son modèle
+          const b = blocDe(exo);
+          if (b.ppDefinirDepart) {
+            if (e.depart) b.ppDefinirDepart(e.depart, false);
+            b.ppVue.dispatch({ changes: { from: 0, to: b.ppVue.state.doc.length, insert: e.code || e.depart || '' } });
+          }
+          if (e.valide) { exo.classList.add('validee'); if (window.ppProgression) window.ppProgression.marquerReussi(exo.id); }
+        }
+      }
+    }
+  } finally { restauration = false; }
+}
+
+if (!document.body.classList.contains('tp-ferme')) restaurer();
 </script>
 </body>
 </html>

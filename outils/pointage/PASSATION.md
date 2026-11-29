@@ -11,6 +11,56 @@ plusieurs niveaux choisis par un petit test.
 et mêmes numéros de questions (A : 3 à 5 ; B : 6 à 8 ; C : 10 à 12 ; D : 13 ; la question 9 se fait à la main, ou
 en sous-figures au niveau « au-delà »). Toute modification de l'un se reporte sur l'autre.
 
+## Audit de M. Van Hoorde (30/11/2026) et ce qui a changé
+
+- **Δt constant** : pendant la *Sélection manuelle*, la vidéo n'avance que par le pointage (boutons de défilement,
+  curseur et lecture grisés) ; le pas est verrouillé dès le premier point (*Nouvelle étude* pour recommencer) ;
+  reprendre le pointage repart sur la grille, juste après le dernier point. Le tableur affiche t = k × Δt, Δt arrondi
+  à 3 chiffres significatifs : l'écart entre deux dates est toujours le même (avant : 0,0333 puis 0,0334…).
+- **Vidéo de secours du TP11** : s'ouvre sur l'image 156 (première image où la figurine est entière), **un point par
+  image** (Δt = 1/30 s) jusqu'à l'arrêt dans l'eau (image 180) : 25 points. Seules la chute et l'entrée dans l'eau
+  répondent à la problématique ; avec un point toutes les 3 images, |a|max tombait à 0,7 g au lieu de 1,5 g
+  (décision de M. Van Hoorde, 30/11/2026).
+- **Rien n'est perdu** : vidéo (fichier d'origine, ou images réduites), étalonnage, points, test, niveau et code de chaque
+  étape sont gardés dans la tablette (IndexedDB, base « pointage-video », une entrée par TP) et reviennent au
+  rechargement. Rien ne quitte la tablette ; aucune donnée personnelle (points et code).
+- **TP12 fermé avant la fin du TP11** : onglet masqué et page `?tp=12` fermée jusqu'au **2/12/2026 à 10 h**, sauf
+  enseignant connecté ou code du professeur (gardé sur la tablette).
+- **Test** : réponses mélangées à chaque affichage ; un test propre au TP12 (x, y, norme, quiver, moyenne).
+- **Niveaux** (décision de M. Van Hoorde) : ECE = programme donné, on complète mesures et formules ; confirmé = le même,
+  plus les tracés à écrire (`plt.plot`, axes, titre) ; au-delà = seulement les commentaires des parties. Les
+  vérifications sont communes aux trois niveaux (méthode simple ou centrée, listes ou tableaux).
+- **TP12 noté** (30/11/2026) : toutes les étapes Python sont visibles d'emblée (travail des notions à l'avance) ; une
+  étape validée pré-remplit la suivante seulement si l'élève ne l'a pas modifiée ; pas d'encadré « pas de panique » ;
+  **le 9/12/2026 à partir de 8 h, l'outil efface le travail du TP12 enregistré avant** (repart de zéro le jour du TP).
+  Bouton *Repartir de zéro* (les deux TP). Fiche TP12 : en-tête « TP – NOTÉ », sans l'encadré du début.
+- **Étapes enchaînées** (TP11) : la suivante s'ouvre quand la précédente est validée (vérification automatique) ou par
+  *🔓 Valider l'étape (code du professeur)* ; elle commence par le code validé de l'élève (plus de recopie). Moteur :
+  `bloc.ppDefinirDepart(code)` ajouté à `../python/parcours.js` (cible de « ↺ Code de départ »).
+- **Plus aucune solution** affichée ; les indices et l'*Aide* ne donnent jamais de code : l'élève vient chercher le professeur.
+- **Mesures à côté du programme** : bouton *📋 Mesures* (bas gauche), panneau à droite (ou en bas sur téléphone),
+  *Programme en grand* / *Mesures en grand*.
+- **Questions numérotées Q1, Q2…** dans l'outil et les fiches, pour ne plus les confondre avec les étapes.
+- Les étapes Python sont générées par `sources/etapes.py` (un seul texte par étape, trois niveaux dérivés) :
+  modifier ce fichier, puis `python etapes.py`.
+
+Documents (Téléchargements de M. Van Hoorde ; générateurs dans `Documents/Fiches TP11-TP12 (générateurs)`, hors dépôt) :
+`TP11 - Analyse d’un plongeon.docx` et son `- CORRIGÉ.docx` (réponses en rouge, courbes d'exemple),
+`TP11 - Fiche d’aide Python.pdf` (programme complet de chaque étape, lignes complétées surlignées, listes d'exemple,
+courbes), `TP12 - Chute parabolique.docx`. Mesures d'exemple : suivi automatique du Playmobil dans la vidéo de secours.
+
+Suite (30/11/2026) : vidéo de secours du TP11 **coupée après la stabilisation** (191 images au lieu de 261, mêmes
+numéros d'images ; la version complète est gardée avec les générateurs). Vecteurs vitesse du TP11 tracés en fonction
+du temps (y = f(t)) pour qu'ils ne se chevauchent pas ; vecteurs du TP12 plus courts (scale=20). Ajouts :
+`TP12 - Chute parabolique - CORRIGÉ.docx` (mesures d'exemple : suivi de la balle sur la vidéo Eurosmart, étalon de
+1 m = 254 px, 25 i/s, 23 points ; ay ≈ −10,1 m·s⁻², pente de vy(t) ≈ −9,9 m·s⁻², Em à ± 6 %), dossier
+`Programmes Python TP11-TP12 (élèves)` (un .py par TP, niveau ECE, « ... » à compléter, lecture facultative de
+data.csv) et `Pointage vidéo - aperçu de l’outil rempli (TP11).pdf`, dans les Téléchargements.
+
+**À valider** : étalon du corrigé = hauteur d'un Playmobil (7,5 cm, 58 px) faute de règle dans le champ ; surface du
+liquide estimée à 84 px ; masse d'exemple 15 g. Mesures d'exemple : chaque image de 156 à 180, |a|max = 14,4 m·s⁻² = 1,5 g.
+Fiche TP12 notée : pas encore de grille de compétences ni de cadre de groupe (à décider).
+
 ## TP12, vidéo de secours à l'heure, réduction (29/11/2026)
 
 - **TP12 · Chute parabolique** : `?tp=12` (onglets en haut de page). Vidéo de secours `tp12-chute-parabolique.mp4`
