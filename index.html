@@ -458,6 +458,12 @@ a.outil h3{margin:0 0 6px}
       ou σ = f(V) se trace en direct, et une vue microscopique montre l'équivalence. Un labo libre, puis le TP9 (pH-métrie, vinaigre :
       tangentes et courbe dérivée) et le TP10 (conductimétrie, déboucheur : deux droites). Mesures simulées ; rien n'est envoyé.</p>
     </a>
+    <a class="outil card" href="outils/pointage/index.html">
+      <h3>Pointage vidéo <span class="badge p0">Terminale spé</span></h3>
+      <p class="note" style="margin:0">Pour les TP11 (plongeon) et TP12 (chute parabolique), dans une fenêtre qui reprend celle de Latis Pro :
+      filme le mouvement avec la tablette, place l'origine et l'étalon, pointe l'objet image par image, exporte tes mesures, puis étudie
+      vitesse, accélération et énergies avec un programme Python à compléter, à ton niveau. Ta vidéo reste dans la tablette ; rien n'est envoyé.</p>
+    </a>
 
     <h3 style="margin-top:34px">Banque d'outils</h3>
     <p class="note">Des sites choisis par ton professeur. Ils s'ouvrent dans un nouvel onglet : ce sont des sites extérieurs,
@@ -809,6 +815,14 @@ a.outil h3{margin:0 0 6px}
   </table>
   </div>
   <p class="note" id="depotsMasques" hidden></p>
+  </div>
+
+  <div class="en-ligne-seul complet-seul" data-rubrique="ressources">
+    <h3>Vidéos de secours des TP</h3>
+    <p class="lede" style="margin-bottom:8px">L'outil « Pointage vidéo » propose une vidéo de secours par TP, pour les groupes dont
+    la vidéo a échoué. Elle n'apparaît aux élèves de la classe qu'à partir de l'heure réglée ici (élèves connectés à Résonance).
+    Verrou pédagogique seulement : le fichier reste public.</p>
+    <div id="ressourcesProf"><p class="note">Chargement…</p></div>
   </div>
 
   <div class="en-ligne-seul complet-seul" data-rubrique="python">
@@ -1422,13 +1436,13 @@ document.getElementById('correspFichier').addEventListener('change',async e=>{
     try{ localStorage.setItem(CLE_CORRESP,JSON.stringify(corresp)); }
     catch(err){ alert("Chargée pour cette visite seulement : ce navigateur refuse de la conserver (navigation privée ?)."); }
     majCorrespEtat();
-    if(enLigne() && role==='prof'){ chargerDepots(); chargerAppariements(); chargerPython(); rendreSignalements(); if(window.gestionRendre) gestionRendre(); }
+    if(enLigne() && role==='prof'){ chargerDepots(); chargerAppariements(); chargerPython(); chargerRessources(); rendreSignalements(); if(window.gestionRendre) gestionRendre(); }
   }catch(err){ alert("Fichier illisible : "+err.message); }
 });
 document.getElementById('correspOublier').addEventListener('click',()=>{
   try{ localStorage.removeItem(CLE_CORRESP); }catch(e){}
   corresp=null; majCorrespEtat();
-  if(enLigne() && role==='prof'){ chargerDepots(); chargerAppariements(); chargerPython(); rendreSignalements(); if(window.gestionRendre) gestionRendre(); }
+  if(enLigne() && role==='prof'){ chargerDepots(); chargerAppariements(); chargerPython(); chargerRessources(); rendreSignalements(); if(window.gestionRendre) gestionRendre(); }
 });
 
 /* ---------- données réelles (Supabase) ---------- */
@@ -1453,7 +1467,7 @@ async function chargerDonneesReelles(){
   slotsTuteur.querySelectorAll('input').forEach(i=>i.checked=!!(dispo && dispo.creneaux.includes(i.value)));
   afficherDemandes();
   spectreReel(DEMANDES);
-  if(role==='prof') await Promise.all([chargerDepots(), chargerAppariements(), chargerPython(), chargerSignalements(),
+  if(role==='prof') await Promise.all([chargerDepots(), chargerAppariements(), chargerPython(), chargerRessources(), chargerSignalements(),
     window.gestionCharger?gestionCharger().catch(e=>console.error('gestion',e)):null]);
   if(role==='eleve') await Promise.all([chargerMesDemandes(), chargerMesSeances()]);
 }
@@ -1668,6 +1682,54 @@ async function chargerDepots(){
     return '<tr><td>'+nomAffiche(p.identifiant)+'</td><td>'+esc(p.classe)+'</td><td>'+esc(d.chapitre)+'</td><td>Demande</td><td>'+
       besoin+'</td><td><span class="badge '+st[0]+'">'+esc(st[1])+'</span></td></tr>';
   }).join('');
+}
+
+/* ---------- vidéos de secours des TP (enseignant) : heure d'ouverture par classe ----------
+   Table ressources_tp (migration 009) : pas de ligne = fermée. Ne lève jamais d'erreur. */
+const RESSOURCES_TP=[{k:'tp11-video',l:'TP11 · Analyse d’un plongeon'},{k:'tp12-video',l:'TP12 · Chute parabolique'}];
+const pourInput=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16);};
+async function chargerRessources(){
+  const zone=document.getElementById('ressourcesProf');
+  if(!zone) return;
+  try{
+    const [{data:classes,error:e1},{data:lignes,error:e2}]=await Promise.all([
+      sb.rpc('mes_classes_prof'), sb.from('ressources_tp').select('classe,ressource,ouverte_a')]);
+    if(e1||e2){
+      const m=(e1||e2).message||'';
+      zone.innerHTML='<p class="note">'+(/ressources_tp|does not exist|schema cache|Could not find/i.test(m)
+        ? 'Pas encore activé : la migration <code>009_ressources_tp.sql</code> n’a pas été collée dans Supabase (étape 12 de <code>supabase/MISE_EN_PLACE.md</code>).'
+        : 'Erreur : '+esc(m))+'</p>';
+      return;
+    }
+    const liste=[...new Set((classes||[]).map(c=>typeof c==='string'?c:c.mes_classes_prof))].filter(Boolean).sort();
+    if(!liste.length){zone.innerHTML='<p class="note">Aucune classe rattachée à votre compte.</p>';return;}
+    const ouv={}; for(const r of lignes||[]) ouv[r.classe+'|'+r.ressource]=r.ouverte_a;
+    const maintenant=Date.now();
+    let h='<div class="tscroll"><table class="t"><thead><tr><th>Classe</th><th>Vidéo</th><th>État</th><th>Disponible à partir de</th><th></th></tr></thead><tbody>';
+    for(const c of liste) for(const r of RESSOURCES_TP){
+      const a=ouv[c+'|'+r.k], d=a?new Date(a):null;
+      const etat=!d?'<span class="badge">fermée</span>':d.getTime()<=maintenant?'<span class="badge vert">ouverte</span>':'<span class="badge p0">programmée</span>';
+      const def=d||new Date(Math.ceil(maintenant/900000)*900000);
+      h+='<tr data-classe="'+esc(c)+'" data-res="'+r.k+'"><td>'+esc(c)+'</td><td>'+esc(r.l)+'</td><td>'+etat+(d?' <span class="note">'+esc(quandSig(a))+'</span>':'')+'</td>'+
+        '<td><input type="datetime-local" class="resQuand" value="'+pourInput(def)+'" aria-label="Heure d’ouverture, '+esc(r.l)+', '+esc(c)+'"></td>'+
+        '<td style="white-space:nowrap"><button class="mini" data-act="prog">Programmer</button> <button class="mini" data-act="now">Ouvrir maintenant</button>'+(d?' <button class="mini ghost" data-act="close">Fermer</button>':'')+'</td></tr>';
+    }
+    zone.innerHTML=h+'</tbody></table></div><p class="note" id="ressourcesMsg" aria-live="polite"></p>';
+    zone.querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',async()=>{
+      const tr=b.closest('tr'), classe=tr.dataset.classe, ressource=tr.dataset.res, msg=document.getElementById('ressourcesMsg');
+      let err=null;
+      if(b.dataset.act==='close'){
+        ({error:err}=await sb.from('ressources_tp').delete().eq('classe',classe).eq('ressource',ressource));
+      }else{
+        const v=tr.querySelector('.resQuand').value;
+        const quand=b.dataset.act==='now'?new Date():(v?new Date(v):null);
+        if(!quand||isNaN(quand)){msg.textContent='Choisissez une date et une heure.';return;}
+        ({error:err}=await sb.from('ressources_tp').upsert({classe,ressource,ouverte_a:quand.toISOString(),maj_le:new Date().toISOString()},{onConflict:'classe,ressource'}));
+      }
+      if(err){msg.textContent='Erreur : '+err.message;return;}
+      chargerRessources();
+    }));
+  }catch(e){ zone.innerHTML='<p class="note">Indisponible pour l’instant.</p>'; }
 }
 
 /* ---------- parcours Python (enseignant) : exercices réussis par élève et par niveau ----------

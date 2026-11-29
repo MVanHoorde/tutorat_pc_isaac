@@ -26,7 +26,8 @@ const RUBRIQUES = [
   {k:'signalements', l:'Signalements'},
   {k:'eleves',       l:'Mes élèves'},
   {k:'deposes',      l:'Tout ce qui a été déposé'},
-  {k:'python',       l:'Parcours Python', complet:true}
+  {k:'python',       l:'Parcours Python', complet:true},
+  {k:'ressources',   l:'Vidéos de secours des TP', complet:true}
 ];
 const MIGRATION = 'la migration <code>008_gestion.sql</code> n\'a pas été collée dans Supabase (étape 11 de <code>supabase/MISE_EN_PLACE.md</code>)';
 const pasActivee = m => /reglages_prof|demandes_suppression|messages_gestion|comptes_de_mes_classes|gestion_suppressions|est_gestionnaire|does not exist|schema cache|Could not find/i.test(m||'');

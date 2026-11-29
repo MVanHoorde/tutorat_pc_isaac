@@ -1,0 +1,2591 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointage vidéo · TP11 Analyse d'un plongeon · Résonance</title>
+<meta name="description" content="Pointer un mouvement sur une vidéo (origine, échelle, origine des temps), exporter les mesures et les traiter en Python dans la tablette. TP11, terminale spécialité physique-chimie.">
+<link rel="icon" href="../../icone-192.png">
+<!-- Charte et moteur du parcours Python (polices auto-hébergées : aucune requête externe). -->
+<link rel="stylesheet" href="../python/parcours.css">
+<style>
+/* Pointage vidéo — page autonome de Résonance (rubrique Outils).
+   Mise en page propre (plus large que les niveaux du parcours) ; la partie Python reprend
+   telle quelle la grammaire des niveaux (.exo, .py, .aide, .solution) et leur moteur. */
+body.pp.tp{display:block}
+.tp > main{max-width:1180px;margin:0 auto;padding:8px 20px 40px}
+.tp .pp-head{padding-bottom:26px}
+.tp .pp-head h1{font-size:clamp(32px,5vw,54px)}
+.tp .pp-retour{margin-top:14px}
+.bloc{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--ombre);padding:18px 20px;margin:18px 0}
+.bloc > h2{font-family:var(--disp);font-weight:600;font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.bloc > h2 .n{display:inline-grid;place-items:center;min-width:1.7em;height:1.5em;padding:0 .3em;border-radius:8px;background:var(--ink);color:#fff;font-size:.6em;font-family:var(--mono);font-weight:500}
+.bloc > .intro{color:var(--ink-soft);margin:0 0 12px;max-width:75ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:10px;
+  border:1px solid var(--rule);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn:hover{border-color:var(--faint)}
+.btn:focus-visible{outline:none;box-shadow:var(--focus)}
+.btn.prim{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.actif{background:#FFF1E0;border-color:#E07A10;color:#7A3D00;box-shadow:inset 0 0 0 1px #E07A10}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.petit{min-height:44px;padding:6px 11px;font-size:14px}
+.rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.ok-txt{color:var(--ok-texte)}
+.attention{color:var(--orange-texte)}
+
+/* ---------- fenêtre « Séquence vidéo » à la manière de Latis Pro (Édition > Analyse de séquences vidéos) ----------
+   Mêmes libellés, même disposition : vidéo et barre de lecture à gauche, panneau « Paramètres » à droite.
+   Cibles agrandies pour la tablette (44 px). */
+.latis{--l-fond:#ECE9D8;--l-bord:#8E8F8F;--l-texte:#000;font-family:Tahoma,Verdana,"IBM Plex Sans",sans-serif;font-size:14px;color:var(--l-texte);
+  background:var(--l-fond);border:1px solid #0831D9;border-radius:8px 8px 3px 3px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.latis-titre{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 10px;color:#fff;font-weight:700;font-size:14px;
+  background:linear-gradient(#0A5FE6,#0646C7 55%,#0A3FB4);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.latis-fps{margin-left:4px;padding:0 4px;min-height:24px;border:0;border-bottom:1px dotted #fff;background:none;color:#fff;font:inherit;cursor:pointer}
+.latis-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:860px){.latis-corps{grid-template-columns:minmax(0,1fr) 264px}}
+.latis-gauche{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--l-bord)}
+.cadre{position:relative;overflow:auto;display:flex;align-items:flex-start;justify-content:center;-webkit-overflow-scrolling:touch}
+.cadre.vide{display:grid;place-items:center;text-align:center;padding:30px;font-size:15px}
+.scene{position:relative;flex:none;line-height:0;margin:auto}
+.scene video,.scene canvas.ecran{display:block;width:100%;height:auto;background:#000}
+.scene canvas.calque{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+.scene.vise canvas.calque{touch-action:none;cursor:crosshair}
+.latis .cadre{border-radius:0;background:#000;max-height:72vh;min-height:240px}
+.latis .cadre.vide{color:#D8D8D8}
+.latis-curseur{width:100%;margin:0;height:28px;accent-color:#0A5FE6;background:var(--l-fond)}
+.latis-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:var(--l-fond);border-top:1px solid var(--l-bord)}
+.latis-infos{display:flex;flex-direction:column;font-size:12px;line-height:1.35;margin-left:6px;white-space:nowrap}
+.lb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;font:inherit;font-size:14px;color:#000;cursor:pointer;
+  background:linear-gradient(#FFFFFF,#F0F0EA 60%,#D6D0C5);border:1px solid #003C74;border-radius:3px;text-align:center;line-height:1.2}
+.lb:hover{box-shadow:inset 0 -2px 0 #F8B33F,inset 0 2px 0 #FFE7A2}
+.lb:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.lb.court{min-width:44px;padding:4px 6px}
+.lb.large{display:flex;width:100%}
+.lb[aria-pressed=true]{box-shadow:inset 0 -3px 0 #E5972C,inset 0 2px 0 #FFE7A2;font-weight:700}
+.lb:disabled{color:#ACA899;border-color:#C9C7BA;background:#F5F4EA;cursor:not-allowed;box-shadow:none}
+.lb.discret{min-height:38px;font-size:13px}
+.latis-param{display:flex;flex-direction:column;gap:7px;padding:0 8px 10px;background:var(--l-fond)}
+.latis-entete{margin:0 -8px 2px;padding:3px 8px;font-size:13px;background:linear-gradient(#FDFDFB,#E5E2D6);border-bottom:1px solid #C9C7BA;text-align:center}
+.latis-param > .latis-entete{text-align:left;margin-bottom:4px}
+.groupe{border:1px solid #C9C7BA;border-radius:3px;padding:0 8px 8px;background:#F4F3EE}
+.groupe .latis-entete{margin:0 -8px 8px}
+.axes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.axe{min-height:44px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;padding:3px}
+.axe svg{width:30px;height:30px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.axe[aria-checked=true]{border-color:#316AC5;background:#fff;box-shadow:inset 0 0 0 1px #9CB4E3}
+.axe:focus-visible{outline:1px dotted #000}
+.latis-radios{display:flex;justify-content:space-around;gap:10px}
+.latis-radios.colonne{flex-direction:column;align-items:flex-start;padding-left:6px}
+.latis-radios label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.latis-radios input{width:18px;height:18px;accent-color:#2B7A2B}
+.latis-champ{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px}
+.latis-champ input,.latis-champ select{min-height:36px;padding:3px 6px;border:1px solid #7F9DB9;border-radius:0;background:#fff;font:inherit;font-size:14px;color:#000}
+.latis-champ input{width:6.5em}
+.latis-champ.alerte input{box-shadow:0 0 0 3px #F8B33F}
+.latis-zoom-boutons{display:flex;justify-content:space-around;margin-bottom:6px}
+.latis-zoom-boutons .lb{min-width:64px}
+#loupe{display:block;width:100%;height:auto;aspect-ratio:22/15;background:#000;border:1px solid #9A9A9A}
+.latis-menu-ancre{position:relative}
+.latis-menu{position:absolute;bottom:calc(100% + 4px);left:0;z-index:5;display:flex;flex-direction:column;gap:4px;min-width:230px;padding:5px;
+  background:#fff;border:1px solid #8E8F8F;box-shadow:2px 3px 8px rgba(0,0,0,.3)}
+.latis-menu .lb{justify-content:flex-start;background:#fff;border-color:transparent}
+.latis-menu .lb:hover{background:#316AC5;color:#fff;box-shadow:none}
+/* boîte « Export de courbes » */
+.latis-dialogue{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.35)}
+.latis-dialogue[hidden]{display:none!important}
+.latis-export{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.latis-export-corps{display:flex;flex-direction:column;gap:10px;padding:12px}
+.listes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.liste{border:1px solid #7F9DB9;background:#fff;min-height:150px}
+.liste .latis-entete{margin:0}
+.items{display:flex;flex-direction:column;padding:4px}
+.items button{min-height:40px;text-align:left;padding:4px 8px;border:0;background:#F4F3EE;font:inherit;font-size:14px;cursor:pointer;margin-bottom:3px}
+.items button:hover,.items button:focus-visible{background:#316AC5;color:#fff;outline:none}
+.latis-export .groupe .latis-champ{margin-top:6px}
+@media (max-width:520px){.listes{grid-template-columns:1fr}}
+.onglets-tp{display:flex;flex-wrap:wrap;gap:6px;max-width:1180px;margin:14px auto 0;padding:0 20px}
+.onglets-tp a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
+.onglets-tp a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+.consigne{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--rule);font-size:15px;min-height:44px}
+.consigne.vise{background:#FFF1E0;border-color:#F0B878;color:#6A3600}
+
+/* ---------- tableau des mesures ---------- */
+.mesures-zone{overflow:auto;max-height:420px;border:1px solid var(--rule);border-radius:10px;margin-top:10px}
+table.mes{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+table.mes th,table.mes td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.mes th{position:sticky;top:0;background:var(--soft);font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(--ink-soft);z-index:1}
+table.mes td.saut{color:var(--orange-texte)}
+table.mes tr.courant td{background:#FFF1E0}
+.vide-mes{padding:18px;color:var(--muted);font-size:15px;text-align:center}
+
+/* ---------- test de positionnement ---------- */
+.test{border:1px solid var(--rule);border-radius:14px;padding:18px;background:var(--soft)}
+.test .q-num{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 6px}
+.test .q-texte{margin:0 0 10px;font-size:17px}
+.test pre{margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid var(--rule);border-radius:10px;font-family:var(--mono);font-size:14.5px;line-height:1.5;overflow:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opts .btn{justify-content:flex-start;font-family:var(--mono);font-size:14.5px;text-align:left}
+.opts .btn.juste{background:var(--ok-wash);border-color:var(--ok);color:var(--ok-texte)}
+.opts .btn.faux{background:var(--rouge-wash);border-color:var(--rouge);color:var(--rouge-texte)}
+.expl{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--info);background:var(--info-wash);border-radius:0 10px 10px 0;font-size:15px}
+.niveaux{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.carte-niv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border:1.5px solid var(--rule);
+  border-radius:14px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.carte-niv:focus-visible{outline:none;box-shadow:var(--focus)}
+.carte-niv b{font-family:var(--disp);font-size:18px}
+.carte-niv span{font-size:14.5px;color:var(--ink-soft)}
+.carte-niv .badge{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:6px;color:#fff;background:var(--ink)}
+.carte-niv.ece .badge{background:#9A5A12}
+.carte-niv.confirme .badge{background:var(--lien)}
+.carte-niv.audela .badge{background:var(--bonus)}
+.carte-niv.reco{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-wash)}
+.carte-niv.reco::after{content:"Recommandé pour vous";font-family:var(--mono);font-size:12px;color:var(--ok-texte)}
+.carte-niv[aria-pressed=true]{background:var(--soft);border-color:var(--ink)}
+
+.niveau{margin-top:10px}
+.niveau > .entete-niv{margin:18px 0 0;padding:12px 16px;border-radius:12px;font-size:15.5px}
+.niveau.ece > .entete-niv{background:#FBF1E4;border:1px solid #E9C9A0;color:#5A3510}
+.niveau.confirme > .entete-niv{background:var(--lien-wash);border:1px solid #C3CDF3;color:#1A2E80}
+.niveau.audela > .entete-niv{background:var(--bonus-wash);border:1.5px dashed var(--bonus);color:#0B4F48}
+.mesures-py{margin:14px 0 0}
+.mesures-py summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer.pied{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:13px;color:var(--muted)}
+@media (max-width:600px){.tp > main{padding:6px 12px 30px}.bloc{padding:14px}.cadre{max-height:70vh}}
+</style>
+</head>
+<body class="pp tp">
+
+<header class="pp-head">
+  <p class="pp-invite" id="inviteTP">&gt;&gt;&gt; tp11 · pointage vidéo · terminale spé PC</p>
+  <h1 id="titreTP">Analyse d'un plongeon</h1>
+  <p class="pp-sous-titre">filmer · étalonner · pointer · exporter · Python</p>
+  <p class="pp-chapeau" id="chapeauTP">Pointez la chute d'un objet dans l'eau image par image, récupérez les mesures, puis étudiez vitesse, accélération et énergies avec un programme Python à compléter, comme à l'ECE.</p>
+  <a class="pp-retour" href="../../index.html#outils">← Résonance</a>
+</header>
+<nav class="onglets-tp" aria-label="Choix du TP"><a href="?tp=11" id="ongletTP11">TP11 · Analyse d'un plongeon</a><a href="?tp=12" id="ongletTP12">TP12 · Chute parabolique</a></nav>
+
+<main>
+
+<!-- ============================================================ 1-3 : vidéo, étalonnage, pointage -->
+<section class="bloc" id="atelier" aria-labelledby="t-atelier">
+  <h2 id="t-atelier"><span class="n">1</span> La vidéo et le pointage</h2>
+  <p class="intro">La fenêtre reprend celle de <i>Latis Pro</i> (<i>Édition</i> &gt; <i>Analyse de séquences vidéos</i>), le logiciel de l'ECE : mêmes boutons, même ordre. <span id="consigneFilm">Filmez la chute avec la tablette immobile, de face, une règle dans le champ, près de l'objet.</span></p>
+
+  <div class="latis" id="fenetre">
+    <div class="latis-titre"><span id="titreFenetre">Séquence vidéo</span><button type="button" class="latis-fps" id="bFps" hidden title="Corriger le nombre d'images par seconde"></button></div>
+    <div class="latis-corps">
+      <div class="latis-gauche">
+        <div class="cadre vide" id="cadre">
+          <p>Aucune séquence vidéo.<br>Touchez <i>Fichiers</i> pour filmer ou ouvrir une vidéo.</p>
+        </div>
+        <input type="range" id="curseur" class="latis-curseur" min="0" max="0" value="0" step="1" aria-label="Position dans la séquence, en images" hidden>
+        <div class="latis-barre">
+          <div class="latis-menu-ancre">
+            <button class="lb" id="bFichiers" type="button" aria-haspopup="true" aria-expanded="false">Fichiers</button>
+            <div class="latis-menu" id="menuFichiers" hidden role="menu">
+              <label class="lb" for="fichier" role="menuitem">Filmer ou ouvrir une vidéo…</label>
+              <button class="lb" id="bEssai" type="button" role="menuitem">Vidéo du TP (secours)</button>
+              <button class="lb" id="bCodeProf" type="button" role="menuitem" hidden>Code du professeur…</button>
+            </div>
+            <input type="file" id="fichier" accept="video/*" hidden>
+          </div>
+          <button class="lb" id="bLire" type="button">Lecture</button>
+          <button class="lb" id="bStop" type="button">Stop</button>
+          <button class="lb court" id="bDebut" type="button" aria-label="Début de la séquence">&lt;&lt;</button>
+          <button class="lb court" id="bM1" type="button" aria-label="Image précédente">&lt;</button>
+          <button class="lb court" id="bP1" type="button" aria-label="Image suivante">&gt;</button>
+          <button class="lb court" id="bFin" type="button" aria-label="Fin de la séquence">&gt;&gt;</button>
+          <span class="latis-infos"><span id="infoImage">Image –</span><span id="infoEtalon">Etalon : –</span></span>
+        </div>
+      </div>
+
+      <div class="latis-param" aria-label="Paramètres">
+        <div class="latis-entete">Paramètres</div>
+        <button class="lb large" id="bOrigine" type="button" aria-pressed="false">Sélection de l'origine</button>
+        <button class="lb large" id="bEchelle" type="button" aria-pressed="false">Sélection de l'étalon</button>
+        <label class="latis-champ">Longueur de l'étalon <input id="longueur" type="text" inputmode="decimal" placeholder="en m" aria-describedby="infoEtalon"> m</label>
+
+        <div class="groupe">
+          <div class="latis-entete">Sens des axes</div>
+          <div class="axes" role="radiogroup" aria-label="Sens des axes">
+            <button type="button" class="axe" data-sx="1" data-sy="1" role="radio" aria-checked="true" aria-label="x vers la droite, y vers le haut"><svg viewBox="0 0 32 32"><path d="M8 4v20h20" /><path d="M4 9l4-5 4 5M23 20l5 4-5 4" /></svg></button>
+            <button type="button" class="axe" data-sx="-1" data-sy="1" role="radio" aria-checked="false" aria-label="x vers la gauche, y vers le haut"><svg viewBox="0 0 32 32"><path d="M24 4v20H4" /><path d="M20 9l4-5 4 5M9 20l-5 4 5 4" /></svg></button>
+            <button type="button" class="axe" data-sx="1" data-sy="-1" role="radio" aria-checked="false" aria-label="x vers la droite, y vers le bas"><svg viewBox="0 0 32 32"><path d="M8 28V8h20" /><path d="M4 23l4 5 4-5M23 4l5 4-5 4" /></svg></button>
+            <button type="button" class="axe" data-sx="-1" data-sy="-1" role="radio" aria-checked="false" aria-label="x vers la gauche, y vers le bas"><svg viewBox="0 0 32 32"><path d="M24 28V8H4" /><path d="M20 23l4 5 4-5M9 4L4 8l5 4" /></svg></button>
+          </div>
+        </div>
+
+        <div class="groupe">
+          <div class="latis-entete">Déplacement</div>
+          <div class="latis-radios">
+            <label><input type="radio" name="deplacement" value="absolu" checked> Absolu</label>
+            <label><input type="radio" name="deplacement" value="relatif"> Relatif</label>
+          </div>
+        </div>
+
+        <button class="lb large" id="bPointer" type="button" aria-pressed="false">Sélection manuelle des points</button>
+        <label class="latis-champ">Après chaque point, avancer de
+          <select id="pas"><option value="1" selected>1 image</option><option value="2">2 images</option><option value="3">3 images</option><option value="4">4 images</option><option value="5">5 images</option></select></label>
+        <p style="margin:0;font-size:13px;line-height:1.4">Pointés : <b id="nbPoints">0 point</b>. Pour la saisie à la main en Python, 15 à 25 points suffisent : choisissez le pas en conséquence.</p>
+        <button class="lb large discret" id="bAnnuler" type="button">Annuler le dernier point</button>
+
+        <div class="groupe">
+          <div class="latis-entete">ZOOM</div>
+          <div class="latis-zoom-boutons">
+            <button class="lb" id="bZp" type="button" aria-label="Zoomer">+</button>
+            <button class="lb" id="bZm" type="button" aria-label="Dézoomer">-</button>
+          </div>
+          <canvas id="loupe" width="440" height="300" aria-hidden="true"></canvas>
+        </div>
+
+        <button class="lb large" id="bEffacer" type="button">Nouvelle étude</button>
+      </div>
+    </div>
+  </div>
+  <p class="consigne" id="consigne" aria-live="polite">Touchez <i>Fichiers</i> pour commencer.</p>
+  <p class="note" id="fpsNote"></p>
+</section>
+
+<!-- ============================================================ mesures -->
+<section class="bloc" id="mesures" aria-labelledby="t-mesures">
+  <h2 id="t-mesures"><span class="n">2</span> Les mesures</h2>
+  <p class="intro"><b>Étape 4 – Exporter.</b> Comme dans <i>Latis Pro</i>, les positions pointées sont rangées dans les courbes <b>Mouvement X</b> et <b>Mouvement Y</b>, en fonction du temps ; t = 0 sur la première image pointée. Le tableur se met à jour à chaque point.</p>
+  <div class="rangee">
+    <button class="lb" id="bExport" type="button">Exportation…</button>
+    <button class="lb" id="bCopier" type="button">Copier pour le tableur</button>
+    <button class="lb" id="bImage" type="button">Image des pointés</button>
+    <label class="champ" style="margin:0 0 0 auto"><input type="checkbox" id="point" style="width:auto;min-height:0"> point décimal (comme en Python)</label>
+  </div>
+  <p class="note" id="exportNote" aria-live="polite"></p>
+  <div class="mesures-zone" id="tableZone"><p class="vide-mes">Aucun point pour l'instant.</p></div>
+
+  <div class="latis-dialogue" id="dlgExport" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitre">
+    <div class="latis latis-export">
+      <div class="latis-titre" id="dlgTitre">Export de courbes</div>
+      <div class="latis-export-corps">
+        <div class="listes">
+          <div class="liste"><div class="latis-entete">Courbes disponibles</div><div class="items" id="dispo"></div></div>
+          <div class="liste"><div class="latis-entete">Courbes à exporter</div><div class="items" id="aExporter"></div></div>
+        </div>
+        <div class="listes">
+          <button class="lb" id="bToutes" type="button">Ajouter toutes les courbes</button>
+          <button class="lb" id="bAucune" type="button">Retirer toutes les courbes</button>
+        </div>
+        <div class="listes">
+          <div class="groupe"><div class="latis-entete">Format</div>
+            <div class="latis-radios colonne"><label><input type="radio" name="format" value="txt" checked> TXT</label><label><input type="radio" name="format" value="csv"> CSV</label></div>
+          </div>
+          <div class="groupe"><div class="latis-entete">Choix des séparateurs</div>
+            <label class="latis-champ">Décimal <select id="sepDec"><option value=",">Virgule</option><option value=".">Point</option></select></label>
+            <label class="latis-champ">Entre les données <select id="sepCol"><option value=";">Point Virgule</option><option value="&#9;">Tabulation</option></select></label>
+          </div>
+        </div>
+        <label class="latis-champ">Nom du fichier <input id="nomFichier" type="text" value="data" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <p class="note" id="dlgNote">Touchez une courbe pour la faire passer d'une liste à l'autre. Les courbes sont exportées avec leur abscisse, le temps.</p>
+        <div class="rangee" style="justify-content:center">
+          <button class="lb" id="bValider" type="button">Valider</button>
+          <button class="lb" id="bAnnulerExport" type="button">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 : Python -->
+<section class="bloc" id="python" aria-labelledby="t-python">
+  <h2 id="t-python"><span class="n">3</span> Le Python du TP</h2>
+  <p class="intro">Comme à l'ECE, les programmes sont déjà écrits en grande partie : vous complétez les lignes marquées <code>……</code>. Les listes de mesures, c'est vous qui les remplissez, en recopiant votre tableau. Python tourne dans la tablette ; rien n'est envoyé.</p>
+  <p class="intro"><b>Étape 5 – Choisir son niveau.</b> D'abord un court test (8 questions) pour choisir le niveau de code qui vous convient. Le niveau le plus simple est déjà celui attendu à l'ECE ; deux niveaux plus exigeants permettent de s'entraîner davantage.</p>
+
+  <div class="test" id="test">
+    <div id="testAccueil">
+      <p style="margin:0 0 10px">Huit questions de Python, tirées du parcours Python de Résonance, toutes en lien avec ce TP. Une seule réponse juste par question.</p>
+      <button class="btn prim" id="bTest" type="button">Commencer le test</button>
+    </div>
+    <div id="testQuestion" hidden></div>
+    <div id="testBilan" hidden></div>
+  </div>
+
+  <div id="zonePython" hidden>
+    <div class="pp-statut" aria-live="polite"></div>
+    <details class="mesures-py" open>
+      <summary>Vos mesures (point décimal, comme en Python)</summary>
+      <div class="mesures-zone" id="tablePy"></div>
+    </details>
+
+    <!-- ================================================ NIVEAU ECE -->
+    <div class="niveau ece" id="niv-ece" hidden>
+      <p class="entete-niv"><b>Niveau ECE.</b> Listes et boucles <code>for</code>, comme dans les sujets d'ECE : le programme est presque complet, vous écrivez les formules. C'est le niveau attendu le jour de l'épreuve.</p>
+      <div data-tp="11">
+
+      <article class="exo" id="tp-ece-a">
+        <h3><span class="num">A</span> Étape 6 – La position (questions 3 à 5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions">
+          <li>Compléter <code>dt</code> (votre réponse à la question 3, en s) et la liste <code>y</code> : vos positions verticales, dans l'ordre, point décimal, une virgule entre deux valeurs.</li>
+          <li>Exécuter. Votre hypothèse de la question 1 est-elle confirmée ? Regardez l'écart entre deux positions successives, avant et après l'entrée dans l'eau.</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Pour 30 images par seconde, en pointant chaque image : dt = 1/30 s, soit <code>dt = 0.0333</code> (ou directement <code>dt = 1 / 30</code>).</li>
+          <li>Une liste s'écrit entre crochets : <code>y = [0.251, 0.249, 0.236]</code>, avec toutes vos valeurs.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Mesures du pointage, recopiées du tableau
+dt = ……        # durée entre deux positions successives, en s (question 3)
+y = [……]       # positions verticales, en m
+
+# dates : 0, dt, 2 dt… (une date par position)
+t = []
+for i in range(len(y)):
+    t.append(i * dt)
+
+plt.plot(t, y, 'b+')
+plt.xlabel('t (s)')
+plt.ylabel('y (m)')
+plt.title('Position verticale au cours du temps')
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+_dt = _g.get('dt')
+try:
+    _y = [float(_v) for _v in _g.get('y')]
+except Exception:
+    _y = []
+if not isinstance(_dt, (int, float)) or _dt <= 0:
+    indice("dt : un nombre positif, en secondes, avec un point décimal.")
+elif _dt > 0.5:
+    indice("dt semble trop grand : c'est la durée entre deux images pointées, une fraction de seconde.")
+elif len(_y) < 5:
+    indice("La liste y doit contenir toutes vos positions (au moins 5), séparées par des virgules.")
+else:
+    ok("Mesures — dt et la liste y sont remplis.")
+    try:
+        if any(len(_k.get_xdata()) == len(_y) for _k in _figure.axes[0].get_lines()):
+            ok("Question 4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
+    except Exception:
+        pass
+          </script>
+        </div>
+      </article>
+
+      <article class="exo" id="tp-ece-b">
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+        <p class="contexte">Méthode la plus simple : la vitesse entre deux positions successives est la variation de position divisée par la durée qui les sépare. Même idée pour l'accélération, à partir des vitesses.</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code> et <code>y</code> de la partie A : sélectionnez ces deux lignes dans votre code A, copiez, puis collez ici.</li>
+          <li>Compléter le calcul de <code>vy</code> (question 6), exécuter et observer la courbe (question 7).</li>
+          <li>Compléter le calcul de <code>ay</code>, puis la conversion de |a| maximale en g (question 8).</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><i>v</i><sub>y</sub> ≈ (<i>y</i><sub>i+1</sub> − <i>y</i><sub>i</sub>) / Δ<i>t</i> : en Python, <code>(y[i + 1] - y[i]) / dt</code>.</li>
+          <li>Pour l'accélération, remplacez <code>y</code> par <code>vy</code> dans la formule de la vitesse.</li>
+          <li>Une accélération en g : on la divise par <code>g</code>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt et y de la partie A
+dt = ……
+y = [……]
+g = 9.81       # intensité de la pesanteur, en m/s²
+
+t = []
+for i in range(len(y)):
+    t.append(i * dt)
+
+# question 6 : vitesse verticale, entre deux positions successives
+vy = []
+for i in range(len(y) - 1):
+    vy.append(……)      # à compléter avec y[i + 1], y[i] et dt
+tv = t[:-1]            # une date de moins que de positions
+
+plt.plot(tv, vy, 'r+')
+plt.xlabel('t (s)')
+plt.ylabel('vy (m/s)')
+plt.title('Vitesse verticale')
+plt.grid()
+plt.show()
+
+# question 8 : accélération verticale, même méthode appliquée à la vitesse
+ay = []
+for i in range(len(vy) - 1):
+    ay.append(……)      # à compléter
+ta = tv[:-1]
+
+plt.plot(ta, ay, 'g+')
+plt.xlabel('t (s)')
+plt.ylabel('ay (m/s²)')
+plt.title('Accélération verticale')
+plt.grid()
+plt.show()
+
+# plus grande valeur absolue de l'accélération
+amax = 0
+for a in ay:
+    if abs(a) > amax:
+        amax = abs(a)
+print('|a| maximale :', round(amax, 1), 'm/s², soit', round(……, 1), 'g')</textarea>
+          <script type="text/x-python" class="py-check">
+import re as _re
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and len(_a) == len(_b) and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+_y, _vy, _ay = _liste('y'), _liste('vy'), _liste('ay')
+_dt = _g.get('dt')
+if not _y or not isinstance(_dt, (int, float)) or _dt <= 0 or len(_y) < 5:
+    indice("Recopiez d'abord dt et la liste y de la partie A.")
+else:
+    _v1 = [(_y[_i + 1] - _y[_i]) / _dt for _i in range(len(_y) - 1)]
+    _v2 = [(_y[_i + 1] - _y[_i - 1]) / (2 * _dt) for _i in range(1, len(_y) - 1)]
+    _bv = _v1 if _proche(_vy, _v1) else (_v2 if _proche(_vy, _v2) else None)
+    if _bv is None:
+        if _vy is not None and _proche(_vy, [-_v for _v in _v1]):
+            indice("Question 6 : dans cet ordre, la position suivante moins la position actuelle : y[i + 1] - y[i].")
+        else:
+            indice("Question 6 : vitesse = variation de position / durée, soit (y[i + 1] - y[i]) / dt.")
+    else:
+        ok("Question 6 — vy est calculée entre chaque paire de positions successives.")
+        _a1 = [(_bv[_i + 1] - _bv[_i]) / _dt for _i in range(len(_bv) - 1)]
+        _a2 = [(_bv[_i + 1] - _bv[_i - 1]) / (2 * _dt) for _i in range(1, len(_bv) - 1)]
+        if _proche(_ay, _a1) or _proche(_ay, _a2):
+            ok("Question 8 — ay est calculée à partir de vy.")
+            _am = max(abs(_a) for _a in _ay) / 9.81
+            _nb = [float(_s) for _s in _re.findall(r'-?\d+(?:\.\d+)?', _sortie)]
+            if any(abs(_v - _am) <= 0.06 + 0.01 * _am for _v in _nb):
+                ok("Question 8 — |a| maximale est convertie en g.")
+            else:
+                indice("Question 8 : une accélération en g, c'est l'accélération divisée par g = 9,81 m/s² : amax / g.")
+        else:
+            indice("Question 8 : même méthode que pour la vitesse, appliquée à vy : (vy[i + 1] - vy[i]) / dt.")
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">vy.append((y[i + 1] - y[i]) / dt)
+ay.append((vy[i + 1] - vy[i]) / dt)
+print('|a| maximale :', round(amax, 1), 'm/s², soit', round(amax / g, 1), 'g')</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-ece-c">
+        <h3><span class="num">C</span> Étape 8 – Les énergies (questions 10 à 12)</h3>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p>Pour un objet de masse <i>m</i> (en kg), de vitesse <i>v</i> (en m·s⁻¹), à l'altitude <i>y</i> (en m, axe vers le haut) dans le champ de pesanteur <i>g</i> = 9,81 N·kg⁻¹ :</p>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p>Les énergies s'expriment en joules (J). <i>E</i><sub>pp</sub> = 0 à l'origine choisie (la surface de l'eau, par exemple).</p>
+        </details>
+        <ol class="questions">
+          <li>Recopier <code>dt</code> et <code>y</code> de la partie A, puis le calcul de <code>vy</code> et <code>tv</code> de la partie B, à la place de la ligne <code>……</code>. Indiquer la masse <code>m</code> de l'objet, en kg.</li>
+          <li>Compléter les formules de <code>Ec</code> et <code>Epp</code>, exécuter. L'énergie mécanique est-elle conservée avant l'entrée dans l'eau ? Après (question 11) ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Une masse de 15 g s'écrit <code>m = 0.015</code> : en kg.</li>
+          <li>Le carré s'écrit <code>**</code> : <code>0.5 * m * vy[i] ** 2</code>.</li>
+          <li><i>E</i><sub>pp</sub> à la même date que <code>vy[i]</code> : <code>m * g * y[i]</code>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y (partie A) et le calcul de vy et tv (partie B)
+……
+
+m = ……         # masse de l'objet, en kg
+g = 9.81       # en N/kg
+
+# question 10 : énergies, en J, aux dates de tv
+Ec = []
+Epp = []
+Em = []
+for i in range(len(vy)):
+    Ec.append(……)              # énergie cinétique, avec m et vy[i]
+    Epp.append(……)             # énergie potentielle de pesanteur, avec m, g et y[i]
+    Em.append(Ec[i] + Epp[i])  # énergie mécanique
+
+plt.plot(tv, Ec, 'b+-', label='Ec')
+plt.plot(tv, Epp, 'g+-', label='Epp')
+plt.plot(tv, Em, 'r+-', label='Em')
+plt.xlabel('t (s)')
+plt.ylabel('énergie (J)')
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-9 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+_y, _vy, _Ec, _Epp = _liste('y'), _liste('vy'), _liste('Ec'), _liste('Epp')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0:
+    indice("m : la masse de l'objet, un nombre positif en kg.")
+elif _m > 5:
+    indice("m est en kilogrammes : 15 g s'écrit 0.015.")
+elif not _y or not _vy:
+    indice("Recopiez d'abord y, puis le calcul de vy de la partie B.")
+else:
+    _n = len(_vy)
+    if _proche(_Ec, [0.5 * _m * _v ** 2 for _v in _vy]):
+        ok("Question 10 — Ec est calculée.")
+    else:
+        indice("Ec = ½ m v² : 0.5 * m * vy[i] ** 2.")
+    _d = 1 if len(_y) - _n == 2 else 0
+    if _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        ok("Question 10 — Epp est calculée.")
+    elif _proche(_Epp, [-_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        indice("Epp = m g y avec un axe vertical vers le haut. Si vous avez pointé avec y vers le bas, changez de signe ou refaites l'axe.")
+    elif _Epp is not None:
+        indice("Epp = m g y : m * g * y[i].")
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">Ec.append(0.5 * m * vy[i] ** 2)
+Epp.append(m * g * y[i])</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-ece-d">
+        <h3><span class="num">D</span> Pour aller plus loin : les vecteurs vitesse (question 13)</h3>
+        <p class="contexte">La chute est verticale : on place tous les points sur l'axe <i>x</i> = 0 et on dessine en chaque point le vecteur vitesse, de coordonnées (0 ; <i>v</i><sub>y</sub>).</p>
+        <div class="info"><h4>Bon à savoir</h4>
+          <p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>scale=10</code>, une vitesse de 10 m/s est représentée par une flèche de 1 m sur le graphique.</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code>, puis le calcul de <code>vy</code> de la partie B.</li>
+          <li>Compléter la coordonnée verticale des flèches, exécuter. Comment évoluent les vecteurs vitesse avant et après l'entrée dans l'eau ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y (partie A) et le calcul de vy (partie B)
+……
+
+x = [0] * len(y)      # chute verticale : tous les points sur l'axe x = 0
+
+plt.figure(figsize=(4, 7))
+plt.plot(x, y, 'k+')
+# en chaque position (sauf la dernière), une flèche de coordonnées (0 ; vy)
+plt.quiver(x[:-1], y[:-1], [0] * len(vy), ……, color='blue', angles='xy', scale_units='xy', scale=10)
+plt.axis('equal')
+plt.ylabel('y (m)')
+plt.title('Vecteurs vitesse')
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+try:
+    _nq = sum(1 for _c in _figure.axes[0].collections if type(_c).__name__ == 'Quiver')
+except Exception:
+    _nq = 0
+if _nq >= 1:
+    ok("Vecteurs — les vecteurs vitesse sont dessinés : décrivez leur longueur au fil de la chute.")
+          </script>
+        </div>
+      </article>
+          </div>
+      <div data-tp="12" hidden>
+      <article class="exo" id="tp12-ece-a">
+        <h3><span class="num">A</span> Étape 6 – La trajectoire (questions 3 à 5)</h3>
+        <p class="contexte">Les dates se calculent à partir de la durée <code>dt</code> entre deux positions pointées : 0, dt, 2 dt…</p>
+        <ol class="questions">
+          <li>Compléter <code>dt</code> (votre réponse à la question 3), puis les listes <code>x</code> et <code>y</code> : les valeurs de <i>Mouvement X</i> et de <i>Mouvement Y</i>, recopiées dans l'ordre, point décimal.</li>
+          <li>Exécuter. Quelle est l'allure de la trajectoire (question 5) ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Pour 25 images par seconde, en pointant chaque image : dt = 1/25 s, soit <code>dt = 0.04</code>.</li>
+          <li>Une liste s'écrit entre crochets : <code>x = [0.012, 0.105, 0.198]</code>, avec toutes vos valeurs.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Mesures du pointage, recopiées du tableau
+dt = ……        # durée entre deux positions successives, en s (question 3)
+x = [……]       # positions horizontales (Mouvement X), en m
+y = [……]       # positions verticales (Mouvement Y), en m
+
+# dates : 0, dt, 2 dt… (une date par position)
+t = []
+for i in range(len(x)):
+    t.append(i * dt)
+
+plt.plot(x, y, 'b+')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
+plt.title('Trajectoire de la balle')
+plt.axis('equal')
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _x is None or _y is None or len(_x) < 5:
+    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5), séparées par des virgules.")
+elif len(_x) != len(_y):
+    indice("x contient " + str(len(_x)) + " valeurs et y " + str(len(_y)) + " : il en faut autant, une par image pointée.")
+else:
+    ok("Mesures — dt, x et y sont remplis.")
+    try:
+        if any(len(_k.get_xdata()) == len(_x) for _a in _figure.axes for _k in _a.get_lines()):
+            ok("Question 4 — La trajectoire y = f(x) est tracée : décrivez-la.")
+    except Exception:
+        pass
+
+          </script>
+        </div>
+      </article>
+      <article class="exo" id="tp12-ece-b">
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+        <p class="contexte">Méthode la plus simple : entre deux positions successives, chaque coordonnée de la vitesse est la variation de la coordonnée de position divisée par la durée qui les sépare.</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code> et <code>y</code> de la partie A : sélectionnez ces lignes dans votre code A, copiez, puis collez ici.</li>
+          <li>Compléter <code>vx</code> et <code>vy</code> (question 6), exécuter : comment évoluent-elles (question 7) ?</li>
+          <li>Compléter <code>ay</code> : sa valeur moyenne est affichée. La comparer à <i>g</i> (question 8).</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><i>v</i><sub>x</sub> ≈ (<i>x</i><sub>i+1</sub> − <i>x</i><sub>i</sub>) / Δ<i>t</i> : en Python, <code>(x[i + 1] - x[i]) / dt</code>. Même chose pour <code>vy</code> avec <code>y</code>.</li>
+          <li>Pour l'accélération, remplacez <code>y</code> par <code>vy</code> dans la formule de la vitesse.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x et y de la partie A
+dt = ……
+x = [……]
+y = [……]
+g = 9.81       # en m/s²
+
+t = []
+for i in range(len(x)):
+    t.append(i * dt)
+
+# question 6 : coordonnées de la vitesse, entre deux positions successives
+vx = []
+vy = []
+for i in range(len(x) - 1):
+    vx.append(……)      # avec x[i + 1], x[i] et dt
+    vy.append(……)      # avec y[i + 1], y[i] et dt
+tv = t[:-1]            # une date de moins que de positions
+
+plt.plot(tv, vx, 'b+', label='vx')
+plt.plot(tv, vy, 'r+', label='vy')
+plt.xlabel('t (s)')
+plt.ylabel('vitesse (m/s)')
+plt.legend()
+plt.grid()
+plt.show()
+
+# question 8 : accélération verticale, même méthode appliquée à vy
+ay = []
+for i in range(len(vy) - 1):
+    ay.append(……)
+ay_moy = sum(ay) / len(ay)
+print('ay moyenne :', round(ay_moy, 2), 'm/s²')</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+_vx, _vy, _ay = _liste('vx'), _liste('vy'), _liste('ay')
+if not _mes:
+    indice("Recopiez d'abord dt, x et y de la partie A.")
+else:
+    _okx = _proche(_vx, _d1(_x, _dt)) or _proche(_vx, _dc(_x, _dt))
+    _oky = _proche(_vy, _d1(_y, _dt)) or _proche(_vy, _dc(_y, _dt))
+    if _okx and _oky:
+        ok("Question 6 — vx et vy sont calculées.")
+        if _proche(_ay, _d1(_vy, _dt)) or _proche(_ay, _dc(_vy, _dt)):
+            ok("Question 8 — ay est calculée : comparez sa moyenne à g.")
+        else:
+            indice("Question 8 : même méthode que pour la vitesse, appliquée à vy : (vy[i + 1] - vy[i]) / dt.")
+    elif not _okx:
+        indice("Question 6 : vx = (x[i + 1] - x[i]) / dt, la position suivante moins la position actuelle.")
+    else:
+        indice("Question 6 : vy = (y[i + 1] - y[i]) / dt.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">vx.append((x[i + 1] - x[i]) / dt)
+vy.append((y[i + 1] - y[i]) / dt)
+ay.append((vy[i + 1] - vy[i]) / dt)</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-ece-c">
+        <h3><span class="num">C</span> Étape 8 – Les vecteurs vitesse (question 9)</h3>
+        <div class="info"><h4>Bon à savoir</h4>
+          <p><code>plt.quiver(X, Y, U, V, …)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>). Avec <code>scale=10</code>, une vitesse de 10 m/s est représentée par une flèche de 1 m sur le graphique.</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, puis le calcul de <code>vx</code> et <code>vy</code> de la partie B.</li>
+          <li>Compléter les coordonnées des flèches, exécuter. Comment évoluent la direction et la longueur des vecteurs vitesse ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y (partie A) et le calcul de vx et vy (partie B)
+……
+
+plt.figure(figsize=(7, 5))
+plt.plot(x, y, 'k+')
+# en chaque position (sauf la dernière), le vecteur vitesse de coordonnées (vx ; vy)
+plt.quiver(x[:-1], y[:-1], ……, ……, color='blue', angles='xy', scale_units='xy', scale=10)
+plt.axis('equal')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
+plt.title('Vecteurs vitesse')
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+try:
+    _nq = sum(1 for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver')
+except Exception:
+    _nq = 0
+if _nq >= 1:
+    ok("Question 9 — les vecteurs vitesse sont dessinés le long de la trajectoire.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">plt.quiver(x[:-1], y[:-1], vx, vy, color='blue', angles='xy', scale_units='xy', scale=10)</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-ece-d">
+        <h3><span class="num">D</span> Étape 9 – Les énergies (questions 10 à 12)</h3>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
+        </details>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et le calcul de <code>vx</code>, <code>vy</code> et <code>tv</code> (partie B), à la place de la ligne <code>……</code>. Indiquer la masse <code>m</code> de la balle, en kg.</li>
+          <li>Compléter <code>Ec</code> et <code>Epp</code>, exécuter. L'énergie mécanique est-elle conservée (question 11) ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Une balle de tennis de 58 g : <code>m = 0.058</code>.</li>
+          <li>Le carré de la vitesse : <code>vx[i] ** 2 + vy[i] ** 2</code>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y (partie A) et le calcul de vx, vy et tv (partie B)
+……
+
+m = ……         # masse de la balle, en kg
+g = 9.81       # en N/kg
+
+# question 10 : énergies, en J, aux dates de tv
+Ec = []
+Epp = []
+Em = []
+for i in range(len(vx)):
+    Ec.append(……)              # avec m, vx[i] et vy[i]
+    Epp.append(……)             # avec m, g et y[i]
+    Em.append(Ec[i] + Epp[i])
+
+plt.plot(tv, Ec, 'b+-', label='Ec')
+plt.plot(tv, Epp, 'g+-', label='Epp')
+plt.plot(tv, Em, 'r+-', label='Em')
+plt.xlabel('t (s)')
+plt.ylabel('énergie (J)')
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+_vx, _vy, _Ec, _Epp = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
+    indice("m : la masse de la balle en kilogrammes (58 g s'écrit 0.058).")
+elif not _mes or not _vx or not _vy:
+    indice("Recopiez d'abord x, y, puis le calcul de vx et vy de la partie B.")
+else:
+    _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
+    if _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)]):
+        ok("Question 10 — Ec est calculée.")
+    else:
+        indice("Ec = ½ m v², avec v² = vx² + vy² : 0.5 * m * (vx[i] ** 2 + vy[i] ** 2).")
+    if _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)]):
+        ok("Question 10 — Epp est calculée.")
+    elif _Epp is not None:
+        indice("Epp = m g y : m * g * y[i], axe vertical vers le haut.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">Ec.append(0.5 * m * (vx[i] ** 2 + vy[i] ** 2))
+Epp.append(m * g * y[i])</pre>
+        </details>
+      </article>
+      </div>
+    </div>
+
+    <!-- ================================================ NIVEAU CONFIRMÉ -->
+    <div class="niveau confirme" id="niv-confirme" hidden>
+      <p class="entete-niv"><b>Niveau confirmé.</b> Tableaux numpy et tranches (<code>y[1:]</code>, <code>y[:-1]</code>), méthode centrée, vecteurs : vous écrivez davantage de lignes vous-même. Tout reste dans le programme de terminale (parcours Python, niveaux 2 et 3).</p>
+      <div data-tp="11">
+
+      <article class="exo" id="tp-conf-a">
+        <h3><span class="num">A</span> Étape 6 – La position (questions 3 à 5)</h3>
+        <ol class="questions">
+          <li>Compléter <code>dt</code> (question 3) et le tableau <code>y</code> avec vos mesures.</li>
+          <li>Compléter <code>t</code> avec <code>np.arange</code>, puis le tracé de <i>y</i> en fonction de <i>t</i>, points non reliés. Votre hypothèse de la question 1 est-elle confirmée ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><code>np.arange(5)</code> donne <code>[0 1 2 3 4]</code> ; multiplié par <code>dt</code>, il donne les dates.</li>
+          <li><code>len(y)</code> : le nombre de positions, donc de dates.</li>
+          <li><code>plt.plot(t, y, 'b+')</code> : des croix bleues non reliées.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+dt = ……                 # durée entre deux positions, en s (question 3)
+y = np.array([……])      # positions verticales, en m
+t = ……                  # dates 0, dt, 2 dt… : un tableau de même longueur que y
+
+plt.plot(……)            # y en fonction de t, points non reliés
+plt.xlabel('t (s)')
+plt.ylabel('y (m)')
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_g = globals()
+_dt = _g.get('dt')
+try:
+    _y = _np.array(_g.get('y'), dtype=float)
+    _t = _np.array(_g.get('t'), dtype=float)
+except Exception:
+    _y = _t = _np.array([])
+if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _y.size < 5:
+    indice("Le tableau y doit contenir toutes vos positions (au moins 5).")
+elif _t.shape != _y.shape or not _np.allclose(_t, _np.arange(_y.size) * _dt):
+    indice("t : np.arange(len(y)) * dt, autant de dates que de positions.")
+else:
+    ok("Mesures — dt, y et t sont prêts.")
+    try:
+        if any(len(_k.get_xdata()) == _y.size for _k in _figure.axes[0].get_lines()):
+            ok("Question 4 — La courbe y = f(t) est tracée : comparez-la à votre hypothèse.")
+    except Exception:
+        pass
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">t = np.arange(len(y)) * dt
+plt.plot(t, y, 'b+')</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-conf-b">
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+        <div class="retenir"><h4>À retenir</h4>
+          <p>Méthode centrée : la vitesse à la date <i>t</i><sub>i</sub> est estimée avec les positions qui l'encadrent. Avec des tranches, sans boucle :</p>
+          <pre class="code">vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])   # vitesses
+tv = t[1:-1]                               # leurs dates</pre>
+          <p>Il n'y a pas de vitesse à la première ni à la dernière date : deux valeurs de moins que de positions.</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code> et <code>t</code> de la partie A (copier-coller depuis votre code).</li>
+          <li>Compléter <code>vy</code> (méthode centrée) et son tracé (questions 6 et 7).</li>
+          <li>Compléter <code>ay</code>, son tracé, puis <code>amax</code>, la plus grande valeur absolue de l'accélération (question 8).</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Pour <code>vy</code>, adaptez la ligne <code>vx</code> de l'encadré.</li>
+          <li><code>ay</code> : même méthode, appliquée à <code>vy</code> et à ses dates <code>tv</code>.</li>
+          <li><code>np.abs(ay)</code> donne les valeurs absolues, <code>np.max(…)</code> la plus grande.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="3">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y et t de la partie A
+……
+g = 9.81
+
+# question 6 : vitesse, méthode centrée
+vy = ……
+tv = t[1:-1]
+
+plt.plot(……)            # vy en fonction de tv
+plt.xlabel('t (s)')
+plt.ylabel('vy (m/s)')
+plt.grid()
+plt.show()
+
+# question 8 : accélération, même méthode appliquée à vy
+ay = ……
+ta = tv[1:-1]
+
+plt.plot(……)            # ay en fonction de ta
+plt.xlabel('t (s)')
+plt.ylabel('ay (m/s²)')
+plt.grid()
+plt.show()
+
+amax = ……               # plus grande valeur absolue de ay
+print('|a| maximale :', round(amax, 1), 'm/s², soit', round(amax / g, 1), 'g')</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_g = globals()
+def _tab(_n):
+    try:
+        return _np.array(_g.get(_n), dtype=float)
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _a.shape == _b.shape and _b.size > 0 and _np.allclose(_a, _b, rtol=1e-6, atol=1e-9)
+_y, _t, _vy, _ay = _tab('y'), _tab('t'), _tab('vy'), _tab('ay')
+if _y is None or _t is None or _y.size < 5 or _t.shape != _y.shape:
+    indice("Recopiez d'abord dt, y et t de la partie A.")
+else:
+    _vc = (_y[2:] - _y[:-2]) / (_t[2:] - _t[:-2])
+    _vs = (_y[1:] - _y[:-1]) / (_t[1:] - _t[:-1])
+    if _proche(_vy, _vc) or _proche(_vy, _vs):
+        ok("Question 6 — vy est calculée.")
+        if _proche(_vy, _vs):
+            indice("Question 6 : c'est la méthode entre deux points successifs. Essayez la méthode centrée, avec y[2:] et y[:-2].")
+        _tv = _t[1:-1] if _vy.size == _y.size - 2 else _t[:-1]
+        _ac = (_vy[2:] - _vy[:-2]) / (_tv[2:] - _tv[:-2])
+        _as = (_vy[1:] - _vy[:-1]) / (_tv[1:] - _tv[:-1])
+        if _proche(_ay, _ac) or _proche(_ay, _as):
+            ok("Question 8 — ay est calculée.")
+            _am = _g.get('amax')
+            if isinstance(_am, (int, float, _np.floating)) and abs(float(_am) - _np.max(_np.abs(_ay))) < 1e-9:
+                ok("Question 8 — amax est la plus grande valeur absolue de ay.")
+            else:
+                indice("Question 8 : amax = np.max(np.abs(ay)).")
+        else:
+            indice("Question 8 : appliquez à vy, avec ses dates tv, la même méthode qu'à y.")
+    elif _vy is not None and (_proche(-_vy, _vc) or _proche(-_vy, _vs)):
+        indice("Question 6 : la position la plus tardive en premier : y[2:] - y[:-2].")
+    else:
+        indice("Question 6 : vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2]).")
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2])
+plt.plot(tv, vy, 'r+')
+ay = (vy[2:] - vy[:-2]) / (tv[2:] - tv[:-2])
+plt.plot(ta, ay, 'g+')
+amax = np.max(np.abs(ay))</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-conf-c">
+        <h3><span class="num">C</span> Étape 8 – Les énergies (questions 10 à 12)</h3>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
+        </details>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code>, <code>vy</code> et <code>tv</code> de la partie B ; indiquer <code>m</code>.</li>
+          <li>Compléter <code>Ec</code>, <code>Epp</code> et <code>Em</code>, sans boucle : un calcul sur un tableau porte sur toutes ses valeurs.</li>
+          <li>L'énergie mécanique est-elle conservée ? Que devient-elle dans l'eau (questions 11 et 12) ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Les vitesses sont aux dates <code>tv = t[1:-1]</code> : les positions correspondantes sont <code>y[1:-1]</code>.</li>
+          <li><code>Ec = 0.5 * m * vy ** 2</code> calcule toutes les énergies cinétiques d'un coup.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y, t, vy et tv de la partie B
+……
+
+m = ……          # masse de l'objet, en kg
+g = 9.81
+
+Ec = ……         # énergies cinétiques, en J
+Epp = ……        # énergies potentielles de pesanteur aux dates tv, en J
+Em = ……         # énergies mécaniques, en J
+
+plt.plot(tv, Ec, 'b+-', label='Ec')
+plt.plot(tv, Epp, 'g+-', label='Epp')
+plt.plot(tv, Em, 'r+-', label='Em')
+plt.xlabel('t (s)')
+plt.ylabel('énergie (J)')
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_g = globals()
+def _tab(_n):
+    try:
+        return _np.array(_g.get(_n), dtype=float)
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _a.shape == _b.shape and _b.size > 0 and _np.allclose(_a, _b, rtol=1e-6, atol=1e-12)
+_y, _vy, _Ec, _Epp, _Em = _tab('y'), _tab('vy'), _tab('Ec'), _tab('Epp'), _tab('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
+    indice("m : la masse de l'objet en kilogrammes (15 g s'écrit 0.015).")
+elif _y is None or _vy is None or _vy.size < 2:
+    indice("Recopiez d'abord y et vy de la partie B.")
+else:
+    _yv = _y[1:-1] if _vy.size == _y.size - 2 else _y[:-1]
+    _okc = _proche(_Ec, 0.5 * _m * _vy ** 2)
+    _okp = _proche(_Epp, _m * 9.81 * _yv)
+    if _okc and _okp:
+        ok("Question 10 — Ec et Epp sont calculées aux dates des vitesses.")
+        if _proche(_Em, _Ec + _Epp):
+            ok("Question 10 — Em = Ec + Epp est tracée : décrivez son évolution.")
+    elif not _okc:
+        indice("Ec = 0.5 * m * vy ** 2.")
+    elif _Epp is not None and _Epp.shape == _yv.shape and _proche(-_Epp, _m * 9.81 * _yv):
+        indice("Epp = m g y avec un axe vers le haut : vérifiez le signe (axe vers le bas au pointage ?).")
+    else:
+        indice("Epp = m * g * y[1:-1] : les positions aux mêmes dates que les vitesses.")
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">Ec = 0.5 * m * vy ** 2
+Epp = m * g * y[1:-1]
+Em = Ec + Epp</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-conf-d">
+        <h3><span class="num">D</span> Pour aller plus loin : vecteurs vitesse et accélération (question 13)</h3>
+        <div class="info"><h4>Au programme de terminale</h4>
+          <p>« Représenter, à l'aide d'un langage de programmation, des vecteurs accélération d'un point lors d'un mouvement. »</p>
+        </div>
+        <div class="info"><h4>Bon à savoir</h4>
+          <p><code>plt.quiver(X, Y, U, V, color='blue', angles='xy', scale_units='xy', scale=10)</code> dessine, au point (<i>X</i> ; <i>Y</i>), une flèche de coordonnées (<i>U</i> ; <i>V</i>) ; avec <code>scale=10</code>, 10 m/s font une flèche de 1 m. <code>np.zeros(n)</code> : un tableau de <i>n</i> zéros.</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code>, <code>vy</code>, <code>tv</code> et <code>ay</code> de la partie B.</li>
+          <li>Compléter les deux <code>plt.quiver</code> : vitesses en bleu aux points <code>x[1:-1]</code>, <code>y[1:-1]</code> ; accélérations en rouge aux points <code>x[2:-2]</code>, <code>y[2:-2]</code>. Choisir l'échelle des accélérations pour que les flèches restent lisibles.</li>
+          <li>Comparer le sens des vecteurs vitesse et accélération avant puis après l'entrée dans l'eau.</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y, t, vy, tv et ay de la partie B
+……
+
+x = np.zeros(len(y))    # chute verticale : tous les points sur l'axe x = 0
+
+plt.figure(figsize=(5, 8))
+plt.plot(x, y, 'k+', label='positions')
+plt.quiver(……)          # vecteurs vitesse, en bleu
+plt.quiver(……)          # vecteurs accélération, en rouge
+plt.axis('equal')
+plt.ylabel('y (m)')
+plt.legend()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+try:
+    _q = [_c for _c in _figure.axes[0].collections if type(_c).__name__ == 'Quiver']
+except Exception:
+    _q = []
+if len(_q) >= 1:
+    ok("Vecteurs — un premier jeu de flèches est dessiné.")
+if len(_q) >= 2:
+    ok("Vecteurs — vitesses et accélérations sont dessinées : comparez leurs sens.")
+elif len(_q) == 1:
+    indice("Il manque le second plt.quiver.")
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">plt.quiver(x[1:-1], y[1:-1], np.zeros(len(vy)), vy, color='blue', angles='xy', scale_units='xy', scale=10)
+plt.quiver(x[2:-2], y[2:-2], np.zeros(len(ay)), ay, color='red', angles='xy', scale_units='xy', scale=300)</pre>
+          <p>L'échelle des accélérations dépend de vos mesures : on la choisit pour que la plus grande flèche reste sur le graphique.</p>
+        </details>
+      </article>
+          </div>
+      <div data-tp="12" hidden>
+      <article class="exo" id="tp12-conf-a">
+        <h3><span class="num">A</span> Étape 6 – La trajectoire (questions 3 à 5)</h3>
+        <ol class="questions">
+          <li>Compléter <code>dt</code> (question 3) et les tableaux <code>x</code> et <code>y</code> avec vos mesures.</li>
+          <li>Compléter <code>t</code> avec <code>np.arange</code>, puis le tracé de la trajectoire <i>y</i> = f(<i>x</i>), points non reliés.</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><code>np.arange(len(x)) * dt</code> donne les dates 0, dt, 2 dt…</li>
+          <li><code>plt.plot(x, y, 'b+')</code> : <i>y</i> en fonction de <i>x</i>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+dt = ……                 # durée entre deux positions, en s (question 3)
+x = np.array([……])      # positions horizontales, en m
+y = np.array([……])      # positions verticales, en m
+t = ……                  # dates 0, dt, 2 dt… : un tableau de même longueur que x
+
+plt.plot(……)            # trajectoire y = f(x), points non reliés
+plt.axis('equal')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+if not isinstance(_dt, (int, float)) or _dt <= 0 or _dt > 0.5:
+    indice("dt : la durée entre deux positions pointées, en secondes, avec un point décimal.")
+elif _x is None or _y is None or len(_x) < 5:
+    indice("Les listes x et y doivent contenir toutes vos positions (au moins 5), séparées par des virgules.")
+elif len(_x) != len(_y):
+    indice("x contient " + str(len(_x)) + " valeurs et y " + str(len(_y)) + " : il en faut autant, une par image pointée.")
+else:
+    ok("Mesures — dt, x et y sont remplis.")
+    try:
+        if any(len(_k.get_xdata()) == len(_x) for _a in _figure.axes for _k in _a.get_lines()):
+            ok("Question 4 — La trajectoire y = f(x) est tracée : décrivez-la.")
+    except Exception:
+        pass
+
+try:
+    import numpy as _np
+    if _mes and not _np.allclose(_np.asarray(_g.get('t'), dtype=float), _np.arange(len(_x)) * _dt):
+        indice("t : np.arange(len(x)) * dt, autant de dates que de positions.")
+except Exception:
+    pass
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">t = np.arange(len(x)) * dt
+plt.plot(x, y, 'b+')</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-conf-b">
+        <h3><span class="num">B</span> Étape 7 – La vitesse et l'accélération (questions 6 à 8)</h3>
+        <div class="retenir"><h4>À retenir</h4>
+          <p>Méthode centrée, avec des tranches : <code>vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])</code>, aux dates <code>tv = t[1:-1]</code>.</p>
+          <p><code>np.polyfit(X, Y, 1)</code> renvoie [<i>a</i>, <i>b</i>], coefficients de la droite <i>Y</i> = <i>a X</i> + <i>b</i> la plus proche des points.</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et <code>t</code> de la partie A.</li>
+          <li>Compléter <code>vx</code> et <code>vy</code> par la méthode centrée (question 6), puis leurs tracés (question 7).</li>
+          <li>Compléter <code>a</code>, le coefficient directeur de la droite qui modélise <i>v</i><sub>y</sub>(<i>t</i>). Le comparer à <i>g</i> (question 8).</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y et t de la partie A
+……
+g = 9.81
+
+# question 6 : vitesse, méthode centrée
+vx = ……
+vy = ……
+tv = t[1:-1]
+
+plt.plot(……)            # vx en fonction de tv
+plt.plot(……)            # vy en fonction de tv
+plt.xlabel('t (s)')
+plt.ylabel('vitesse (m/s)')
+plt.grid()
+plt.show()
+
+# question 8 : modélisation de vy(t) par une droite
+a = ……                  # coefficient directeur (np.polyfit)
+print('coefficient directeur de vy(t) :', round(a, 2), 'm/s²')</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+import numpy as _np
+_vx, _vy = _liste('vx'), _liste('vy')
+if not _mes:
+    indice("Recopiez d'abord dt, x, y et t de la partie A.")
+elif (_proche(_vx, _dc(_x, _dt)) or _proche(_vx, _d1(_x, _dt))) and (_proche(_vy, _dc(_y, _dt)) or _proche(_vy, _d1(_y, _dt))):
+    ok("Question 6 — vx et vy sont calculées.")
+    _tv = _np.arange(len(_x))[1:-1] * _dt if len(_vy) == len(_y) - 2 else _np.arange(len(_x))[:-1] * _dt
+    _a = _g.get('a')
+    try:
+        if abs(float(_a) - _np.polyfit(_tv, _vy, 1)[0]) < 1e-6:
+            ok("Question 8 — a est le coefficient directeur de vy(t) : comparez-le à g.")
+        else:
+            indice("Question 8 : a = np.polyfit(tv, vy, 1)[0].")
+    except Exception:
+        indice("Question 8 : a = np.polyfit(tv, vy, 1)[0].")
+else:
+    indice("Question 6 : vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2]), et de même pour vy.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">vx = (x[2:] - x[:-2]) / (t[2:] - t[:-2])
+vy = (y[2:] - y[:-2]) / (t[2:] - t[:-2])
+plt.plot(tv, vx, 'b+')
+plt.plot(tv, vy, 'r+')
+a = np.polyfit(tv, vy, 1)[0]</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-conf-c">
+        <h3><span class="num">C</span> Étape 8 – Vecteurs vitesse et accélération (question 9)</h3>
+        <div class="info"><h4>Au programme de terminale</h4>
+          <p>« Représenter, à l'aide d'un langage de programmation, des vecteurs accélération d'un point lors d'un mouvement. »</p>
+        </div>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code>, <code>vx</code>, <code>vy</code> et <code>tv</code> de la partie B.</li>
+          <li>Compléter <code>ax</code> et <code>ay</code> (méthode centrée appliquée aux vitesses), puis les deux <code>plt.quiver</code> : vitesses en bleu aux points <code>x[1:-1]</code>, <code>y[1:-1]</code>, accélérations en rouge aux points <code>x[2:-2]</code>, <code>y[2:-2]</code>.</li>
+          <li>Que dire de la direction, du sens et de la longueur des vecteurs accélération ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y, t, vx, vy et tv de la partie B
+……
+
+ax = ……                 # accélération, aux dates tv[1:-1]
+ay = ……
+
+plt.figure(figsize=(7, 5))
+plt.plot(x, y, 'k+')
+plt.quiver(……)          # vecteurs vitesse, en bleu (scale=10)
+plt.quiver(……)          # vecteurs accélération, en rouge (scale=50)
+plt.axis('equal')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+try:
+    _q = [_c for _a in _figure.axes for _c in _a.collections if type(_c).__name__ == 'Quiver']
+except Exception:
+    _q = []
+if len(_q) >= 2:
+    ok("Question 9 — vitesses et accélérations sont dessinées.")
+elif len(_q) == 1:
+    indice("Il manque le second plt.quiver.")
+_ax, _ay, _vx, _vy = _liste('ax'), _liste('ay'), _liste('vx'), _liste('vy')
+if _mes and _vy and len(_vy) > 2 and _proche(_ay, _dc(_vy, _dt)) and _proche(_ax, _dc(_vx, _dt)):
+    ok("Question 9 — ax et ay sont calculées : comparez ay à −g.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">ax = (vx[2:] - vx[:-2]) / (tv[2:] - tv[:-2])
+ay = (vy[2:] - vy[:-2]) / (tv[2:] - tv[:-2])
+plt.quiver(x[1:-1], y[1:-1], vx, vy, color='blue', angles='xy', scale_units='xy', scale=10)
+plt.quiver(x[2:-2], y[2:-2], ax, ay, color='red', angles='xy', scale_units='xy', scale=50)</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-conf-d">
+        <h3><span class="num">D</span> Étape 9 – Les énergies (questions 10 à 12)</h3>
+        <details class="rappel"><summary>Rappel de cours — Énergies</summary>
+          <p class="formule tex">E_c = \frac{1}{2}\, m\, v^2 \qquad v^2 = v_x^2 + v_y^2 \qquad E_{pp} = m\, g\, y \qquad E_m = E_c + E_{pp}</p>
+          <p><i>m</i> en kg, <i>v</i> en m·s⁻¹, <i>y</i> en m (axe vers le haut), <i>g</i> = 9,81 N·kg⁻¹ ; énergies en J.</p>
+        </details>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code>, <code>vx</code>, <code>vy</code> et <code>tv</code> de la partie B ; indiquer <code>m</code>.</li>
+          <li>Compléter <code>Ec</code>, <code>Epp</code> et <code>Em</code>, sans boucle. L'énergie mécanique est-elle conservée (question 11) ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y, t, vx, vy et tv de la partie B
+……
+
+m = ……          # masse de la balle, en kg
+g = 9.81
+
+Ec = ……         # énergies cinétiques, en J
+Epp = ……        # énergies potentielles aux dates tv (positions y[1:-1]), en J
+Em = ……
+
+plt.plot(tv, Ec, 'b+-', label='Ec')
+plt.plot(tv, Epp, 'g+-', label='Epp')
+plt.plot(tv, Em, 'r+-', label='Em')
+plt.xlabel('t (s)')
+plt.ylabel('énergie (J)')
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+_vx, _vy, _Ec, _Epp, _Em = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp'), _liste('Em')
+_m = _g.get('m')
+if not isinstance(_m, (int, float)) or _m <= 0 or _m > 5:
+    indice("m : la masse de la balle en kilogrammes (58 g s'écrit 0.058).")
+elif not _mes or not _vx:
+    indice("Recopiez d'abord x, y, vx et vy de la partie B.")
+else:
+    _n = len(_vx); _d = 1 if len(_y) - _n == 2 else 0
+    _okc = _proche(_Ec, [0.5 * _m * (_vx[_i] ** 2 + _vy[_i] ** 2) for _i in range(_n)])
+    _okp = _proche(_Epp, [_m * 9.81 * _y[_i + _d] for _i in range(_n)])
+    if _okc and _okp:
+        ok("Question 10 — Ec et Epp sont calculées aux dates des vitesses.")
+        if _Em is not None and _proche(_Em, [_a + _b for _a, _b in zip(_Ec, _Epp)]):
+            ok("Question 10 — Em = Ec + Epp est tracée : décrivez son évolution.")
+    elif not _okc:
+        indice("Ec = 0.5 * m * (vx ** 2 + vy ** 2).")
+    else:
+        indice("Epp = m * g * y[1:-1] : les positions aux mêmes dates que les vitesses.")
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">Ec = 0.5 * m * (vx ** 2 + vy ** 2)
+Epp = m * g * y[1:-1]
+Em = Ec + Epp</pre>
+        </details>
+      </article>
+      </div>
+    </div>
+
+    <!-- ================================================ NIVEAU AU-DELÀ -->
+    <div class="niveau audela" id="niv-audela" hidden>
+      <p class="entete-niv"><b>Au-delà du programme.</b> Fonctions, sous-figures, modélisation par un polynôme, puissance d'une force : ce sont des attendus de première année du supérieur (CPGE, BUT). <b>Rien de ce niveau n'est exigé au bac</b> ; c'est de l'entraînement pour ceux qui veulent aller plus loin.</p>
+      <div data-tp="11">
+
+      <article class="exo" id="tp-sup-a">
+        <h3><span class="num">A</span> Une fonction pour dériver, trois courbes côte à côte (questions 3 à 9)</h3>
+        <p class="etiquette">attendu de PCSI / MPSI / BCPST : écrire et réutiliser ses fonctions · sous-figures</p>
+        <ol class="questions">
+          <li>Compléter <code>dt</code> et <code>y</code>.</li>
+          <li>Écrire le corps de <code>derivee(t, f)</code> : méthode centrée ; la fonction renvoie les dates intérieures et les dérivées.</li>
+          <li>Compléter les sous-figures <code>g2</code> (vitesse) et <code>g3</code> (accélération), avec leurs étiquettes. Justifier la cohérence des trois courbes (question 9) : où la vitesse est-elle extrémale, que vaut alors l'accélération ?</li>
+        </ol>
+        <div class="aide"><ol>
+          <li>Deux valeurs à renvoyer : <code>return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])</code>.</li>
+          <li><code>g2.plot(tv, vy, 'r+')</code>, puis <code>g2.set_xlabel(…)</code> et <code>g2.set_ylabel(…)</code>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+dt = ……
+y = np.array([……])
+t = np.arange(len(y)) * dt
+
+def derivee(t, f):
+    """Dérivée numérique centrée de f par rapport à t.
+    Renvoie les dates intérieures t[1:-1] et les dérivées correspondantes."""
+    ……
+
+tv, vy = derivee(t, y)
+ta, ay = derivee(tv, vy)
+print('|a| maximale :', round(np.max(np.abs(ay)) / 9.81, 1), 'g')
+
+fig, (g1, g2, g3) = plt.subplots(1, 3, figsize=(12, 4))
+g1.plot(t, y, 'b+')
+g1.set_xlabel('t (s)')
+g1.set_ylabel('y (m)')
+……                      # vitesse dans g2, accélération dans g3
+plt.tight_layout()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_f = globals().get('derivee')
+try:
+    _tt = _np.arange(6.0) * 0.5
+    _r = _f(_tt, _tt ** 2)
+    _bon = len(_r) == 2 and _np.allclose(_r[0], _tt[1:-1]) and _np.allclose(_r[1], 2 * _tt[1:-1])
+except Exception:
+    _bon = False
+if _bon:
+    ok("Fonction — derivee passe le test de contrôle (la dérivée de t² est 2t).")
+else:
+    indice("derivee doit renvoyer deux tableaux : les dates t[1:-1] et (f[2:] - f[:-2]) / (t[2:] - t[:-2]).")
+try:
+    _ax = _figure.axes
+    if len(_ax) == 3 and all(len(_a.get_lines()) >= 1 for _a in _ax):
+        ok("Question 9 — position, vitesse et accélération sont côte à côte.")
+except Exception:
+    pass
+          </script>
+        </div>
+        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">def derivee(t, f):
+    return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])
+
+g2.plot(tv, vy, 'r+')
+g2.set_xlabel('t (s)')
+g2.set_ylabel('vy (m/s)')
+g3.plot(ta, ay, 'g+')
+g3.set_xlabel('t (s)')
+g3.set_ylabel('ay (m/s²)')</pre>
+        </details>
+      </article>
+
+      <article class="exo" id="tp-sup-b">
+        <h3><span class="num">B</span> Avant l'eau : une chute libre ?</h3>
+        <p class="etiquette">attendu de PCSI / BUT Mesures physiques : ajuster un modèle à des mesures</p>
+        <p class="contexte">Si la chute est libre dans l'air, <i>y</i>(<i>t</i>) est un polynôme du second degré, <i>y</i> = <i>c</i><sub>0</sub> <i>t</i>² + <i>c</i><sub>1</sub> <i>t</i> + <i>c</i><sub>2</sub>, dont la dérivée seconde est l'accélération. <code>np.polyfit(t, y, 2)</code> renvoie les coefficients [<i>c</i><sub>0</sub>, <i>c</i><sub>1</sub>, <i>c</i><sub>2</sub>] du polynôme le plus proche des mesures. Ceci suppose l'origine à la surface de l'eau et des points pointés seulement après le lâcher.</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code> et <code>t</code> de la partie A.</li>
+          <li>Compléter le masque <code>air</code> (positions au-dessus de la surface) et l'accélération du modèle <code>a_air</code>. La comparer à <i>g</i>.</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><code>y > 0</code> donne un tableau de booléens ; <code>t[air]</code> ne garde que les dates où il vaut <code>True</code>.</li>
+          <li>La dérivée seconde de <i>c</i><sub>0</sub> <i>t</i>² + <i>c</i><sub>1</sub> <i>t</i> + <i>c</i><sub>2</sub> vaut 2 <i>c</i><sub>0</sub> : <code>2 * coef[0]</code>.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y et t de la partie A
+……
+
+air = ……                               # positions au-dessus de la surface (y > 0)
+coef = np.polyfit(t[air], y[air], 2)   # y ≈ c0 t² + c1 t + c2
+a_air = ……                             # accélération du modèle, en m/s²
+print("accélération dans l'air :", round(a_air, 2), 'm/s²')
+
+plt.plot(t, y, 'b+', label='mesures')
+plt.plot(t[air], np.polyval(coef, t[air]), 'r-', label='modèle parabolique')
+plt.xlabel('t (s)')
+plt.ylabel('y (m)')
+plt.legend()
+plt.grid()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_g = globals()
+try:
+    _c = _np.asarray(_g.get('coef'), dtype=float)
+    _a = float(_g.get('a_air'))
+    _msk = _np.asarray(_g.get('air'))
+    _y = _np.asarray(_g.get('y'), dtype=float)
+    _bon_m = _msk.dtype == bool and _np.array_equal(_msk, _y > 0)
+except Exception:
+    _c, _a, _bon_m = None, None, False
+if not _bon_m:
+    indice("air = y > 0 : les positions au-dessus de la surface.")
+elif _c is None or abs(_a - 2 * _c[0]) > 1e-9:
+    indice("a_air = 2 * coef[0] : la dérivée seconde de c0 t² + c1 t + c2.")
+else:
+    ok("Modèle — a_air est l'accélération du modèle parabolique : comparez-la à −9,81 m/s².")
+          </script>
+        </div>
+      </article>
+
+      <article class="exo" id="tp-sup-c">
+        <h3><span class="num">C</span> Dans l'eau : la force exercée par l'eau</h3>
+        <p class="etiquette">attendu de PCSI : théorème de l'énergie mécanique, sous forme de puissance</p>
+        <p class="contexte">Le poids est déjà compté dans <i>E</i><sub>pp</sub>. La variation d'énergie mécanique vient donc des autres forces (frottements de l'eau, poussée d'Archimède) : d<i>E</i><sub>m</sub>/d<i>t</i> = <i>P</i> = <i>F</i><sub>y</sub> × <i>v</i><sub>y</sub>, d'où la force verticale de l'eau <i>F</i><sub>y</sub> = <i>P</i> / <i>v</i><sub>y</sub>.</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>y</code>, <code>t</code> et la fonction <code>derivee</code> de la partie A ; indiquer <code>m</code>.</li>
+          <li>Compléter <code>Ec</code> et <code>Epp</code> (aux dates <code>tv</code>). Exécuter : combien de fois son poids l'objet subit-il au plus, à l'entrée dans l'eau ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, y, t et la fonction derivee de la partie A
+……
+
+m = ……          # en kg
+g = 9.81
+tv, vy = derivee(t, y)
+Ec = ……         # aux dates tv
+Epp = ……        # aux dates tv
+Em = Ec + Epp
+
+tP, P = derivee(tv, Em)     # puissance des forces autres que le poids, en W
+Fy = P / vy[1:-1]           # force verticale exercée par l'eau, en N
+print("force maximale de l'eau :", round(np.max(Fy), 2), 'N, soit', round(np.max(Fy) / (m * g), 1), 'fois le poids')
+
+fig, (g1, g2) = plt.subplots(1, 2, figsize=(11, 4))
+g1.plot(tv, Ec, 'b+-', label='Ec')
+g1.plot(tv, Epp, 'g+-', label='Epp')
+g1.plot(tv, Em, 'r+-', label='Em')
+g1.set_xlabel('t (s)')
+g1.set_ylabel('énergie (J)')
+g1.legend()
+g2.plot(tP, Fy / (m * g), 'k+-')
+g2.set_xlabel('t (s)')
+g2.set_ylabel('Fy / poids')
+plt.tight_layout()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+import numpy as _np
+_g = globals()
+try:
+    _y = _np.asarray(_g.get('y'), dtype=float)
+    _vy = _np.asarray(_g.get('vy'), dtype=float)
+    _Ec = _np.asarray(_g.get('Ec'), dtype=float)
+    _Epp = _np.asarray(_g.get('Epp'), dtype=float)
+    _m = float(_g.get('m'))
+    _okc = _Ec.shape == _vy.shape and _np.allclose(_Ec, 0.5 * _m * _vy ** 2)
+    _okp = _Epp.shape == _vy.shape and _np.allclose(_Epp, _m * 9.81 * _y[1:-1])
+except Exception:
+    _okc = _okp = False
+if _okc and _okp:
+    ok("Énergies — Ec et Epp sont justes : lisez la force maximale exercée par l'eau.")
+elif not _okc:
+    indice("Ec = 0.5 * m * vy ** 2.")
+else:
+    indice("Epp aux dates tv : m * g * y[1:-1].")
+          </script>
+        </div>
+      </article>
+      </div>
+      <div data-tp="12" hidden>
+      <article class="exo" id="tp12-sup-a">
+        <h3><span class="num">A</span> Une fonction pour dériver, quatre courbes (questions 3 à 8)</h3>
+        <p class="etiquette">attendu de PCSI / MPSI / BCPST : écrire et réutiliser ses fonctions · sous-figures</p>
+        <ol class="questions">
+          <li>Compléter <code>dt</code>, <code>x</code> et <code>y</code>.</li>
+          <li>Écrire le corps de <code>derivee(t, f)</code> : méthode centrée ; la fonction renvoie les dates intérieures et les dérivées.</li>
+          <li>Compléter les sous-figures : <i>y</i>(<i>t</i>) en haut à droite, <i>v</i><sub>x</sub>(<i>t</i>) et <i>v</i><sub>y</sub>(<i>t</i>) en bas.</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="2">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+dt = ……
+x = np.array([……])
+y = np.array([……])
+t = np.arange(len(x)) * dt
+
+def derivee(t, f):
+    """Dérivée numérique centrée de f par rapport à t.
+    Renvoie les dates intérieures t[1:-1] et les dérivées correspondantes."""
+    ……
+
+tv, vx = derivee(t, x)
+tv, vy = derivee(t, y)
+
+fig, ((g1, g2), (g3, g4)) = plt.subplots(2, 2, figsize=(10, 7))
+g1.plot(t, x, 'b+')
+g1.set_xlabel('t (s)')
+g1.set_ylabel('x (m)')
+……                      # y(t) dans g2, vx(t) dans g3, vy(t) dans g4
+plt.tight_layout()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+import numpy as _np
+_f = _g.get('derivee')
+try:
+    _tt = _np.arange(6.0) * 0.5
+    _r = _f(_tt, _tt ** 2)
+    _bon = len(_r) == 2 and _np.allclose(_r[0], _tt[1:-1]) and _np.allclose(_r[1], 2 * _tt[1:-1])
+except Exception:
+    _bon = False
+if _bon:
+    ok("Fonction — derivee passe le test de contrôle (la dérivée de t² est 2t).")
+else:
+    indice("derivee doit renvoyer deux tableaux : les dates t[1:-1] et (f[2:] - f[:-2]) / (t[2:] - t[:-2]).")
+try:
+    if len(_figure.axes) == 4 and all(len(_a.get_lines()) >= 1 for _a in _figure.axes):
+        ok("Questions 4 à 7 — x, y, vx et vy sont tracées en fonction du temps.")
+except Exception:
+    pass
+
+          </script>
+        </div>        <details class="solution"><summary>Voir une solution</summary>
+          <pre class="code">def derivee(t, f):
+    return t[1:-1], (f[2:] - f[:-2]) / (t[2:] - t[:-2])
+
+g2.plot(t, y, 'b+')
+g3.plot(tv, vx, 'r+')
+g4.plot(tv, vy, 'r+')</pre>
+        </details>
+      </article>
+      <article class="exo" id="tp12-sup-b">
+        <h3><span class="num">B</span> Modéliser le lancer : vitesse initiale, angle, g</h3>
+        <p class="etiquette">attendu de PCSI / BUT Mesures physiques : ajuster un modèle à des mesures</p>
+        <p class="contexte">Dans le champ de pesanteur, <i>x</i>(<i>t</i>) = <i>v</i><sub>0x</sub> <i>t</i> + <i>x</i><sub>0</sub> et <i>y</i>(<i>t</i>) = −½ <i>g t</i>² + <i>v</i><sub>0y</sub> <i>t</i> + <i>y</i><sub>0</sub>. <code>np.polyfit</code> ajuste un polynôme aux mesures : on en tire la vitesse initiale, l'angle de lancer et une mesure de <i>g</i>.</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code> et <code>t</code> de la partie A.</li>
+          <li>Compléter <code>v0x</code>, <code>v0y</code> et <code>g_mes</code> à partir des coefficients, puis l'angle <code>alpha</code> du lancer, en degrés.</li>
+        </ol>
+        <div class="aide"><ol>
+          <li><code>cx = np.polyfit(t, x, 1)</code> donne [<i>v</i><sub>0x</sub>, <i>x</i><sub>0</sub>] ; <code>cy = np.polyfit(t, y, 2)</code> donne [−<i>g</i>/2, <i>v</i><sub>0y</sub>, <i>y</i><sub>0</sub>].</li>
+          <li><code>np.degrees(np.arctan2(v0y, v0x))</code> : l'angle du vecteur vitesse initiale avec l'horizontale.</li>
+        </ol></div>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y et t de la partie A
+……
+
+cx = np.polyfit(t, x, 1)     # x ≈ cx[0] t + cx[1]
+cy = np.polyfit(t, y, 2)     # y ≈ cy[0] t² + cy[1] t + cy[2]
+v0x = ……
+v0y = ……
+g_mes = ……                   # g mesurée, en m/s² (positive)
+alpha = ……                   # angle de lancer, en degrés
+print('v0 =', round(np.hypot(v0x, v0y), 2), 'm/s ; alpha =', round(alpha), '° ; g mesurée =', round(g_mes, 2), 'm/s²')
+
+plt.plot(x, y, 'b+', label='mesures')
+plt.plot(np.polyval(cx, t), np.polyval(cy, t), 'r-', label='modèle')
+plt.axis('equal')
+plt.legend()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+import numpy as _np
+try:
+    _t = _np.arange(len(_x)) * _dt
+    _cx = _np.polyfit(_t, _x, 1); _cy = _np.polyfit(_t, _y, 2)
+    _bon = (abs(float(_g.get('v0x')) - _cx[0]) < 1e-6 and abs(float(_g.get('v0y')) - _cy[1]) < 1e-6
+            and abs(float(_g.get('g_mes')) + 2 * _cy[0]) < 1e-6
+            and abs(float(_g.get('alpha')) - _np.degrees(_np.arctan2(_cy[1], _cx[0]))) < 1e-3)
+except Exception:
+    _bon = False
+if _bon:
+    ok("Modèle — v0, alpha et g sont tirés des coefficients : comparez g mesurée à 9,81 m/s².")
+else:
+    indice("v0x = cx[0], v0y = cy[1], g_mes = -2 * cy[0], alpha = np.degrees(np.arctan2(v0y, v0x)).")
+
+          </script>
+        </div>
+      </article>
+      <article class="exo" id="tp12-sup-c">
+        <h3><span class="num">C</span> Énergie mécanique : écart relatif (questions 10 à 12)</h3>
+        <p class="etiquette">attendu de PCSI : quantifier une conservation</p>
+        <ol class="questions">
+          <li>Recopier <code>dt</code>, <code>x</code>, <code>y</code>, <code>t</code> et <code>derivee</code> ; indiquer <code>m</code>.</li>
+          <li>Compléter <code>Ec</code> et <code>Epp</code> aux dates <code>tv</code>. L'écart relatif de <i>E</i><sub>m</sub> au cours du lancer permet-il de dire qu'elle se conserve ?</li>
+        </ol>
+        <div class="py" data-mode="script" data-attendus="1">
+          <textarea class="py-code">import numpy as np
+import matplotlib.pyplot as plt
+
+# Recopiez ici dt, x, y, t et la fonction derivee de la partie A
+……
+
+m = ……          # en kg
+g = 9.81
+tv, vx = derivee(t, x)
+tv, vy = derivee(t, y)
+Ec = ……         # aux dates tv
+Epp = ……        # aux dates tv
+Em = Ec + Epp
+ecart = (np.max(Em) - np.min(Em)) / np.mean(Em)
+print('écart relatif de Em :', round(100 * ecart, 1), '%')
+
+plt.plot(tv, Ec, 'b+-', label='Ec')
+plt.plot(tv, Epp, 'g+-', label='Epp')
+plt.plot(tv, Em, 'r+-', label='Em')
+plt.xlabel('t (s)')
+plt.ylabel('énergie (J)')
+plt.legend()
+plt.show()</textarea>
+          <script type="text/x-python" class="py-check">
+
+_g = globals()
+def _liste(_n):
+    try:
+        return [float(_v) for _v in _g.get(_n)]
+    except Exception:
+        return None
+def _proche(_a, _b):
+    return _a is not None and _b is not None and len(_a) == len(_b) and len(_b) > 0 and all(abs(_p - _q) <= 1e-6 + 1e-6 * abs(_q) for _p, _q in zip(_a, _b))
+def _d1(_f, _dt):
+    return [(_f[_i + 1] - _f[_i]) / _dt for _i in range(len(_f) - 1)]
+def _dc(_f, _dt):
+    return [(_f[_i + 1] - _f[_i - 1]) / (2 * _dt) for _i in range(1, len(_f) - 1)]
+_dt = _g.get('dt')
+_x, _y = _liste('x'), _liste('y')
+_mes = isinstance(_dt, (int, float)) and 0 < _dt <= 0.5 and _x is not None and _y is not None and len(_x) == len(_y) and len(_x) >= 5
+
+_vx, _vy, _Ec, _Epp = _liste('vx'), _liste('vy'), _liste('Ec'), _liste('Epp')
+try:
+    _m = float(_g.get('m'))
+    _okc = _proche(_Ec, [0.5 * _m * (_a ** 2 + _b ** 2) for _a, _b in zip(_vx, _vy)])
+    _okp = _proche(_Epp, [_m * 9.81 * _v for _v in _y[1:-1]])
+except Exception:
+    _okc = _okp = False
+if _okc and _okp:
+    ok("Énergies — Ec et Epp sont justes : discutez l'écart relatif de Em.")
+elif not _okc:
+    indice("Ec = 0.5 * m * (vx ** 2 + vy ** 2).")
+else:
+    indice("Epp aux dates tv : m * g * y[1:-1].")
+
+          </script>
+        </div>
+      </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pied">©2026 Loïc Van Hoorde – CC BY-NC 4.0 · Choix pédagogiques, conception, relecture et correction : Loïc Van Hoorde. Développement et mise en forme assistés par Claude (Claude Opus 5.5, Anthropic). · Votre vidéo reste dans la tablette : rien n'est enregistré ni envoyé.</footer>
+
+<script>
+'use strict';
+/* =====================================================================================
+   POINTAGE VIDÉO — à la manière de Latis Pro (Édition > Analyse de séquences vidéos)
+   Boutons et libellés repris de l'aide de Latis Pro : Fichiers, Lecture, Stop, << < > >>,
+   Sélection de l'origine, Sélection de l'étalon, Sens des axes, Déplacement absolu / relatif,
+   Sélection manuelle des points / Terminer la sélection manuelle, ZOOM, Nouvelle étude.
+   Courbes : Mouvement X et Mouvement Y en fonction du temps (t = 0 à la première image pointée).
+   La vidéo s'affiche dans un <video> (le plus sûr sur iPad) ; un <canvas> transparent par-dessus
+   porte les repères. Coordonnées internes : pixels de la vidéo.
+   ===================================================================================== */
+const $ = (id) => document.getElementById(id);
+const etat = {
+  fps: 30, nImages: 0, image: 0, pas: 1, zoom: 4,
+  origine: null,            // {x, y}
+  echelle: null,            // {a:{x,y}, b:{x,y}}
+  sx: 1, sy: 1,             // sens des axes : +1 = x vers la droite, y vers le haut
+  relatif: false,           // déplacement relatif : origine saisie à chaque image (« Réf. »)
+  ref: null,                // origine relative saisie pour l'image en cours
+  points: new Map(),        // image -> {x, y, ref}
+  historique: [],
+  mode: 'aucun',            // aucun | origine | echelle | pointer
+  echA: null,
+  vise: null,
+  nom: '',
+  images: null,             // vidéo réduite : une image JPEG par image de la vidéo (null : on lit la vidéo)
+};
+let video = null, calque = null, ctx = null, scene = null, ecran = null, ectx = null, courante = null;
+const cadre = $('cadre');
+const loupe = $('loupe'), lctx = loupe.getContext('2d');
+
+const nombre = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(v) ? v : null; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function fmt(v, d, sep) { if (v == null || !Number.isFinite(v)) return '—'; const s = v.toFixed(d); return sep === '.' ? s : s.replace('.', ','); }
+function consigne(html, vise) { const c = $('consigne'); c.innerHTML = html; c.classList.toggle('vise', !!vise); }
+const fpsTexte = () => fmt(etat.fps, Number.isInteger(etat.fps) ? 0 : 2, ',');
+
+// ---------------------------------------------------------------- Fichiers
+$('bFichiers').addEventListener('click', () => {
+  const m = $('menuFichiers'); m.hidden = !m.hidden; $('bFichiers').setAttribute('aria-expanded', String(!m.hidden));
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.latis-menu-ancre')) { $('menuFichiers').hidden = true; $('bFichiers').setAttribute('aria-expanded', 'false'); } });
+$('fichier').addEventListener('change', (e) => {
+  $('menuFichiers').hidden = true;
+  const f = e.target.files && e.target.files[0];
+  if (f) charger(URL.createObjectURL(f), f.name);
+  e.target.value = '';
+});
+// ?video=essai : vidéo simulée des tests (essai/), jamais proposée aux élèves
+const PARAMS = new URLSearchParams(location.search);
+const TP = PARAMS.get('tp') === '12' ? 12 : 11;
+const ESSAI = PARAMS.get('video') === 'essai';
+const VIDEO_SECOURS = ESSAI ? ['essai/essai-plongeon.mp4', 'ESSAI.MP4', 60]
+  : TP === 12 ? ['tp12-chute-parabolique.mp4', 'TP12-CHUTE-PARABOLIQUE.MP4', 25] : ['tp11-plongeon.mp4', 'TP11-PLONGEON.MP4', 30];
+
+// Vidéo de secours : disponible à l'heure réglée par l'enseignant dans le Tableau de bord (migration 009,
+// table ressources_tp). Élève connecté : selon sa classe ; enseignant connecté : toujours ; sans connexion
+// ou sans réponse de la base : fermée. Verrou pédagogique seulement (le fichier est dans le dépôt public).
+let secoursDeverrouille = false;
+function secours(ouvert, raison) {
+  if (secoursDeverrouille) ouvert = true;
+  $('bEssai').disabled = !ouvert;
+  $('bEssai').textContent = 'Vidéo du TP (secours)' + (ouvert ? '' : ' : ' + raison);
+  $('bCodeProf').hidden = ouvert;
+}
+// Sas de secours : le professeur tape son code sur la tablette et la vidéo s'ouvre, même avant l'heure,
+// sans connexion ni base. Seule l'empreinte SHA-256 du code est dans la page (dépôt public).
+const EMPREINTE_CODE_PROF = 'dc3efb9c9199001d32cd91c5845ae787e055e7ca917af2cff44a6195722338f7';
+async function empreinte(texte) {
+  const o = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+  return [...new Uint8Array(o)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+$('bCodeProf').addEventListener('click', async () => {
+  $('menuFichiers').hidden = true;
+  const code = prompt('Code du professeur, pour ouvrir la vidéo du TP sur cette tablette :');
+  if (!code) return;
+  let bon = false;
+  try { bon = (await empreinte(code.trim().toLowerCase())) === EMPREINTE_CODE_PROF; } catch (e) { bon = false; }
+  if (!bon) { consigne('Code incorrect.'); return; }
+  secoursDeverrouille = true; secours(true);
+  consigne('Vidéo du TP ouverte sur cette tablette : <i>Fichiers</i>, puis <i>Vidéo du TP (secours)</i>.');
+});
+async function verifierSecours() {
+  if (ESSAI) return secours(true);
+  secours(false, 'vérification…');
+  let session = null;
+  try { if (!localStorage.getItem('sb-mnqcmjmypkleptbmqtws-auth-token')) return secours(false, 'connectez-vous à Résonance'); } catch (e) { return secours(false, 'connectez-vous à Résonance'); }
+  try {
+    await new Promise((ok, ko) => {
+      if (window.RESONANCE) return ok();
+      const s = document.createElement('script'); s.src = '../../commun.js'; s.onload = ok; s.onerror = ko; document.head.append(s);
+    });
+    const sb = await window.RESONANCE.chargerClient();
+    ({ data: { session } } = await sb.auth.getSession());
+    if (!session) return secours(false, 'connectez-vous à Résonance');
+    if (window.RESONANCE.role(session) === 'prof') return secours(true);
+    const { data, error } = await sb.from('ressources_tp').select('ouverte_a').eq('ressource', TP === 12 ? 'tp12-video' : 'tp11-video').maybeSingle();
+    if (error || !data) return secours(false, 'pas encore ouverte par le professeur');
+    const quand = new Date(data.ouverte_a), reste = quand.getTime() - Date.now();
+    if (reste <= 0) return secours(true);
+    const jour = quand.toDateString() === new Date().toDateString() ? '' : quand.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ';
+    secours(false, 'disponible ' + jour + 'à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '));
+    if (reste < 864e5) setTimeout(() => secours(true), reste + 500);
+  } catch (e) { secours(false, 'Résonance injoignable'); }
+}
+verifierSecours();
+
+// Le TP choisi (?tp=11 par défaut, ?tp=12) : textes de la page et programmes Python du TP
+(function appliquerTP() {
+  $('ongletTP' + TP).setAttribute('aria-current', 'page');
+  for (const b of document.querySelectorAll('[data-tp]')) b.hidden = b.dataset.tp !== String(TP);
+  if (TP !== 12) return;
+  document.title = 'Pointage vidéo · TP12 Chute parabolique · Résonance';
+  $('inviteTP').textContent = '>>> tp12 · pointage vidéo · terminale spé PC';
+  $('titreTP').textContent = 'Chute parabolique';
+  $('chapeauTP').textContent = "Pointez le mouvement d'une balle lancée image par image, récupérez les mesures, puis étudiez trajectoire, vecteurs vitesse et accélération, et énergies avec un programme Python à compléter, comme à l'ECE.";
+  $('consigneFilm').textContent = "Filmez le lancer avec la tablette immobile, perpendiculaire au plan de la trajectoire, une règle d'un mètre dans ce plan.";
+})();
+// Téléchargée entière puis ouverte depuis la mémoire : sans requêtes partielles (Range),
+// un navigateur ne sait pas se déplacer dans une vidéo en cours de chargement.
+$('bEssai').addEventListener('click', async () => {
+  $('menuFichiers').hidden = true;
+  const [src, nom, fps] = VIDEO_SECOURS;
+  consigne('Téléchargement de la vidéo du TP…');
+  try {
+    const r = await fetch(src);
+    if (!r.ok) throw new Error(r.status);
+    charger(URL.createObjectURL(await r.blob()), nom, fps);
+  } catch (e) { consigne("La vidéo du TP n'a pas pu être téléchargée. Vérifiez la connexion, puis réessayez."); }
+});
+
+function construireScene() {
+  cadre.classList.remove('vide');
+  cadre.textContent = '';
+  scene = document.createElement('div'); scene.className = 'scene';
+  video = document.createElement('video');
+  video.muted = true; video.playsInline = true; video.preload = 'auto';
+  video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.setAttribute('disablepictureinpicture', '');
+  calque = document.createElement('canvas'); calque.className = 'calque';
+  calque.setAttribute('aria-label', 'Image de la vidéo : touchez pour placer un repère ou un point');
+  calque.tabIndex = 0;
+  ecran = document.createElement('canvas'); ecran.className = 'ecran'; ecran.hidden = true;
+  scene.append(video, ecran, calque);
+  cadre.append(scene);
+  ctx = calque.getContext('2d'); ectx = ecran.getContext('2d');
+  brancherPointeur();
+}
+
+async function charger(src, nom, fpsConnu) {
+  if (etat.points.size && !confirm('Ouvrir une autre vidéo efface le pointage en cours. Continuer ?')) return;
+  if (!video) construireScene();
+  if (video.src && video.src.startsWith('blob:')) URL.revokeObjectURL(video.src);
+  reinitialiser();
+  consigne('Chargement de la séquence vidéo…');
+  video.src = src;
+  try {
+    await new Promise((ok, ko) => { video.onloadedmetadata = ok; video.onerror = () => ko(new Error('illisible')); video.load(); });
+  } catch (e) {
+    consigne('Cette vidéo ne peut pas être lue par le navigateur. Filmez à nouveau depuis <i>Fichiers</i>, ou utilisez la vidéo du TP.');
+    return;
+  }
+  calque.width = video.videoWidth; calque.height = video.videoHeight;
+  etat.fps = fpsConnu || await detecterFps();
+  etat.nom = nom;
+  majNombreImages();
+  if (video.videoWidth * video.videoHeight > 1280 * 720 && !(await reduire())) return;
+  $('curseur').hidden = false; $('bFps').hidden = false;
+  ajusterTaille();
+  await allerA(0);
+  $('fpsNote').textContent = etat.images
+    ? 'Vidéo ' + video.videoWidth + ' × ' + video.videoHeight + ' réduite à ' + calque.width + ' × ' + calque.height + ' (' + etat.images.length + ' images) pour rester fluide sur la tablette.'
+    : '';
+  consigne("Séquence prête. <i>Sélection de l'origine</i>, puis <i>Sélection de l'étalon</i> et sa longueur, puis <i>Sélection manuelle des points</i> à partir de l'image du lâcher.");
+  majTout();
+}
+function reinitialiser() {
+  etat.images = null; courante = null;
+  if (ecran) { ecran.hidden = true; video.hidden = false; }
+  Object.assign(etat, { origine: null, echelle: null, ref: null, points: new Map(), historique: [], mode: 'aucun', echA: null, image: 0 });
+  majModeBoutons();
+}
+
+// ---------------------------------------------------------------- réduction des vidéos lourdes
+// Au-delà du 720p, la vidéo est convertie en une suite d'images JPEG (720p au plus), une par image de la
+// vidéo, prises au milieu de chaque image : les dates restent exactes, la navigation devient instantanée et
+// la mémoire reste raisonnable sur une tablette. La vidéo d'origine n'est ni modifiée ni envoyée.
+let annulerReduction = false;
+function sourceImage() { return etat.images ? (courante || ecran) : video; }
+async function afficherImage(k) {
+  const blob = etat.images && etat.images[k];
+  if (!blob) return;
+  const bmp = await createImageBitmap(blob);
+  if (etat.image !== k) { if (bmp.close) bmp.close(); return; }   // une autre image a été demandée entre-temps
+  if (courante && courante.close) courante.close();
+  courante = bmp;
+  ectx.drawImage(bmp, 0, 0, ecran.width, ecran.height);
+  dessiner();
+}
+async function reduire() {
+  const W = video.videoWidth, H = video.videoHeight;
+  const f = Math.min(1, 1280 / Math.max(W, H), 720 / Math.min(W, H));
+  const w = Math.round(W * f / 2) * 2, h = Math.round(H * f / 2) * 2;
+  const tampon = document.createElement('canvas'); tampon.width = w; tampon.height = h;
+  const tctx = tampon.getContext('2d');
+  const images = [];
+  annulerReduction = false;
+  for (let k = 0; k < etat.nImages; k++) {
+    if (annulerReduction) { consigne('Préparation interrompue : rouvrez la vidéo avec <i>Fichiers</i>.'); return false; }
+    await chercher(Math.min((k + 0.5) / etat.fps, Math.max(0, video.duration - 0.001)));
+    tctx.drawImage(video, 0, 0, w, h);
+    images.push(await new Promise((ok) => tampon.toBlob(ok, 'image/jpeg', 0.85)));
+    if (k % 3 === 0) consigne('Préparation de la vidéo (' + W + ' × ' + H + ' → ' + w + ' × ' + h + ') : ' + Math.round(100 * (k + 1) / etat.nImages) + ' %… <button class="lb" type="button" onclick="annulerReduction = true">Annuler</button>', true);
+  }
+  etat.images = images;
+  ecran.width = w; ecran.height = h; calque.width = w; calque.height = h;
+  video.hidden = true; ecran.hidden = false;
+  return true;
+}
+
+// Images par seconde : mesurées sur quelques images lues au ralenti (requestVideoFrameCallback),
+// arrondies à une cadence courante. Sinon 30, corrigeable en touchant la cadence dans le titre.
+async function detecterFps() {
+  if (!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return 30;
+  const temps = [];
+  try {
+    video.playbackRate = 0.5;
+    await video.play();
+    await new Promise((fin) => {
+      const limite = setTimeout(fin, 2500);
+      const cb = (_n, meta) => { temps.push(meta.mediaTime); if (temps.length >= 14) { clearTimeout(limite); fin(); } else video.requestVideoFrameCallback(cb); };
+      video.requestVideoFrameCallback(cb);
+    });
+  } catch (e) { /* lecture refusée : valeur par défaut */ }
+  video.pause(); video.playbackRate = 1;
+  const ecarts = [];
+  for (let i = 1; i < temps.length; i++) { const d = temps[i] - temps[i - 1]; if (d > 1e-4) ecarts.push(d); }
+  if (ecarts.length < 3) return 30;
+  const brut = 1 / Math.min(...ecarts);
+  const courantes = [24, 25, 30, 50, 60, 120, 240];
+  const proche = courantes.reduce((a, b) => (Math.abs(b - brut) < Math.abs(a - brut) ? b : a));
+  return Math.abs(proche - brut) / brut < 0.04 ? proche : Math.round(brut * 100) / 100;
+}
+function majNombreImages() {
+  etat.nImages = Math.max(1, Math.round(video.duration * etat.fps));
+  $('curseur').max = String(etat.nImages - 1);
+  $('titreFenetre').textContent = 'Séquence vidéo - ' + etat.nom + ' - ';
+  $('bFps').textContent = fpsTexte() + ' images/s';
+}
+$('bFps').addEventListener('click', () => {
+  const v = nombre(prompt("Nombre d'images par seconde de la vidéo (réglage de la caméra) :", fpsTexte()));
+  if (v && v > 0 && v <= 1000) {
+    etat.fps = v; majNombreImages();
+    if (etat.images) {
+      if (etat.points.size && !confirm('Changer la cadence refait la préparation de la vidéo et efface les points. Continuer ?')) return;
+      etat.points.clear(); etat.historique = []; etat.images = null; video.hidden = false; ecran.hidden = true;
+      calque.width = video.videoWidth; calque.height = video.videoHeight;
+      reduire().then((ok) => { if (ok) { ajusterTaille(); allerA(0); majTout(); } });
+      return;
+    }
+    allerA(Math.min(etat.image, etat.nImages - 1)); majTout();
+  }
+});
+
+// ---------------------------------------------------------------- lecture image par image
+let enRecherche = false, cible = null;
+function chercher(temps) {
+  return new Promise((fin) => {
+    if (Math.abs(video.currentTime - temps) < 1e-6) { fin(); return; }
+    const ok = () => { video.removeEventListener('seeked', ok); clearTimeout(lim); fin(); };
+    const lim = setTimeout(ok, 2000);
+    video.addEventListener('seeked', ok);
+    video.currentTime = temps;
+  });
+}
+async function allerA(k) {
+  if (!video || !etat.nImages) return;
+  k = Math.max(0, Math.min(etat.nImages - 1, Math.round(k)));
+  etat.image = k; cible = k;
+  majLecture(); dessiner();
+  if (etat.images) { await afficherImage(k); return; }
+  if (enRecherche) return;
+  enRecherche = true;
+  while (cible !== null) {
+    const c = cible; cible = null;
+    await chercher(Math.min((c + 0.5) / etat.fps, Math.max(0, video.duration - 0.001)));   // milieu de l'image
+  }
+  enRecherche = false;
+  dessiner();
+}
+$('curseur').addEventListener('input', (e) => allerA(+e.target.value));
+$('bDebut').addEventListener('click', () => allerA(0));
+$('bM1').addEventListener('click', () => allerA(etat.image - 1));
+$('bP1').addEventListener('click', () => allerA(etat.image + 1));
+$('bFin').addEventListener('click', () => allerA(etat.nImages - 1));
+document.addEventListener('keydown', (e) => {
+  if (!video || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.closest('.cm-editor')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); allerA(etat.image + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); allerA(etat.image - 1); }
+});
+let minuterieLecture = null;
+$('bLire').addEventListener('click', async () => {
+  if (etat.images) {
+    if (minuterieLecture) return;
+    if (etat.image >= etat.nImages - 1) await allerA(0);
+    minuterieLecture = setInterval(() => { if (etat.image >= etat.nImages - 1) { clearInterval(minuterieLecture); minuterieLecture = null; } else allerA(etat.image + 1); }, 1000 / etat.fps);
+    return;
+  }
+  if (!video || !video.paused) return;
+  if (etat.image >= etat.nImages - 1) await allerA(0);
+  video.play().catch(() => {});
+  const suivre = () => {
+    if (video.paused || video.ended) { allerA(Math.min(etat.nImages - 1, Math.floor(video.currentTime * etat.fps + 1e-3))); return; }
+    etat.image = Math.min(etat.nImages - 1, Math.floor(video.currentTime * etat.fps + 1e-3));
+    majLecture(); dessiner();
+    requestAnimationFrame(suivre);
+  };
+  requestAnimationFrame(suivre);
+});
+$('bStop').addEventListener('click', () => { if (minuterieLecture) { clearInterval(minuterieLecture); minuterieLecture = null; } if (video) video.pause(); });
+
+function premierPoint() { let p = null; for (const k of etat.points.keys()) if (p === null || k < p) p = k; return p; }
+function tDe(img) { const t0 = premierPoint(); return t0 == null ? null : (img - t0) / etat.fps; }
+function majLecture() {
+  $('curseur').value = String(etat.image);
+  $('infoImage').textContent = 'Image ' + etat.image + '/' + (etat.nImages - 1);
+  const L = longueurEtalon();
+  $('infoEtalon').textContent = 'Etalon : ' + (L ? fmt(L, L < 1 ? 3 : 2, ',').replace(/0+$/, '').replace(/,$/, '') + ' m' : '–');
+}
+
+// ---------------------------------------------------------------- taille
+function ajusterTaille() {
+  if (!video || !video.videoWidth) return;
+  const hauteurMax = Math.max(240, window.innerHeight * 0.68);
+  const base = Math.min(cadre.clientWidth, hauteurMax * video.videoWidth / video.videoHeight);
+  scene.style.width = Math.round(base) + 'px';
+  dessiner();
+}
+window.addEventListener('resize', ajusterTaille);
+
+// ---------------------------------------------------------------- dessin des repères (codes de Latis Pro)
+// origine : deux droites pointillées rouges ; étalon : double flèche bleue ; points : croix vertes.
+function dessiner() {
+  if (!ctx) return;
+  const W = calque.width, H = calque.height;
+  ctx.clearRect(0, 0, W, H);
+  const r = calque.getBoundingClientRect();
+  const s = r.width ? W / r.width : 1;               // pixels vidéo par pixel d'écran
+  if (etat.origine) {
+    const O = etat.origine;
+    ctx.save(); ctx.setLineDash([3 * s, 3 * s]); ctx.lineWidth = 1.5 * s; ctx.strokeStyle = '#FF3030';
+    ctx.beginPath(); ctx.moveTo(0, O.y); ctx.lineTo(W, O.y); ctx.moveTo(O.x, 0); ctx.lineTo(O.x, H); ctx.stroke(); ctx.restore();
+  }
+  const e = etat.echelle;
+  if (e || etat.echA) {
+    ctx.strokeStyle = '#1E2DFF'; ctx.fillStyle = '#1E2DFF'; ctx.lineWidth = 2 * s;
+    if (e) { fleche(e.a, e.b, s); fleche(e.b, e.a, s); }
+    else { ctx.beginPath(); ctx.arc(etat.echA.x, etat.echA.y, 4 * s, 0, 7); ctx.fill(); }
+  }
+  for (const [k, p] of etat.points) {
+    const t = (k === etat.image ? 8 : 6) * s;
+    ctx.lineWidth = 3.4 * s; ctx.strokeStyle = 'rgba(255,255,255,.8)'; croix(p.x, p.y, t + s);
+    ctx.lineWidth = 1.8 * s; ctx.strokeStyle = '#008A00'; croix(p.x, p.y, t);
+    if (p.ref) { ctx.strokeStyle = '#B000B0'; ctx.lineWidth = 1.4 * s; croix(p.ref.x, p.ref.y, 5 * s); }
+  }
+  if (etat.ref) { ctx.strokeStyle = '#B000B0'; ctx.lineWidth = 2 * s; croix(etat.ref.x, etat.ref.y, 7 * s); }
+  // pointeur de sélection : réticule pointillé sur toute l'image
+  if (etat.mode !== 'aucun' && etat.vise) {
+    const v = etat.vise;
+    ctx.save(); ctx.setLineDash([2 * s, 3 * s]); ctx.lineWidth = 1 * s; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.moveTo(0, v.y); ctx.lineTo(W, v.y); ctx.moveTo(v.x, 0); ctx.lineTo(v.x, H); ctx.stroke(); ctx.restore();
+    if (etat.mode === 'pointer' && etat.relatif && !etat.ref) {
+      ctx.font = `700 ${13 * s}px Tahoma, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('Réf.', v.x + 6 * s, v.y - 6 * s);
+    }
+  }
+}
+function croix(x, y, t) { ctx.beginPath(); ctx.moveTo(x - t, y); ctx.lineTo(x + t, y); ctx.moveTo(x, y - t); ctx.lineTo(x, y + t); ctx.stroke(); }
+function fleche(a, b, s) {
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), h = 9 * s;
+  ctx.beginPath(); ctx.moveTo(b.x, b.y);
+  ctx.lineTo(b.x - h * Math.cos(ang - 0.45), b.y - h * Math.sin(ang - 0.45));
+  ctx.lineTo(b.x - h * Math.cos(ang + 0.45), b.y - h * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+
+// ---------------------------------------------------------------- ZOOM (fenêtre du panneau, comme Latis Pro)
+function dessinerLoupe() {
+  const LW = loupe.width, LH = loupe.height;
+  lctx.fillStyle = '#000'; lctx.fillRect(0, 0, LW, LH);
+  if (video && etat.vise) {
+    const p = etat.vise, z = etat.zoom;
+    const r = calque.getBoundingClientRect(), s = calque.width / r.width;
+    const dw = LW / z * s / 2, dh = LH / z * s / 2;   // zoom relatif à l'affichage
+    lctx.imageSmoothingEnabled = false;
+    try { lctx.drawImage(sourceImage(), p.x - dw / 2, p.y - dh / 2, dw, dh, 0, 0, LW, LH); } catch (e) { /* image pas prête */ }
+    lctx.drawImage(calque, p.x - dw / 2, p.y - dh / 2, dw, dh, 0, 0, LW, LH);
+  }
+  const cx = LW / 2, cy = LH / 2;
+  lctx.lineWidth = 2;
+  for (const [rayon, couleur] of [[30, '#FF4040'], [62, '#4060FF'], [94, '#FF4040'], [130, '#4060FF']]) {
+    lctx.setLineDash([4, 5]); lctx.strokeStyle = couleur; lctx.beginPath(); lctx.arc(cx, cy, rayon, 0, 7); lctx.stroke();
+  }
+  lctx.strokeStyle = '#FF4040'; lctx.beginPath(); lctx.moveTo(0, cy); lctx.lineTo(LW, cy); lctx.moveTo(cx, 0); lctx.lineTo(cx, LH); lctx.stroke();
+  lctx.setLineDash([]);
+}
+$('bZp').addEventListener('click', () => { etat.zoom = Math.min(12, etat.zoom + 1); dessinerLoupe(); });
+$('bZm').addEventListener('click', () => { etat.zoom = Math.max(2, etat.zoom - 1); dessinerLoupe(); });
+dessinerLoupe();
+
+// ---------------------------------------------------------------- pointeur
+function versVideo(ev) {
+  const r = calque.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * calque.width / r.width, y: (ev.clientY - r.top) * calque.height / r.height };
+}
+function brancherPointeur() {
+  let actif = false;
+  const viser = (ev) => { etat.vise = versVideo(ev); dessiner(); dessinerLoupe(); };
+  calque.addEventListener('pointerdown', (ev) => {
+    if (etat.mode === 'aucun') return;
+    ev.preventDefault(); actif = true;
+    try { calque.setPointerCapture(ev.pointerId); } catch (e) { /* ignoré */ }
+    viser(ev);
+  });
+  calque.addEventListener('pointermove', (ev) => {
+    if (etat.mode === 'aucun' || (!actif && ev.pointerType !== 'mouse')) return;
+    viser(ev);
+  });
+  calque.addEventListener('pointerup', (ev) => { if (!actif) return; actif = false; valider(versVideo(ev)); });
+  calque.addEventListener('pointercancel', () => { actif = false; });
+}
+// le point est posé au relâcher : on peut glisser le doigt en regardant le ZOOM
+function valider(p) {
+  if (p.x < 0 || p.y < 0 || p.x > calque.width || p.y > calque.height) return;
+  if (etat.mode === 'origine') {
+    etat.origine = p; etat.mode = 'aucun';
+    consigne("Origine placée. Elle peut être replacée à tout moment : les mesures se recalculent.");
+  } else if (etat.mode === 'echelle') {
+    if (!etat.echA) { etat.echA = p; consigne("Touchez maintenant la fin de l'étalon.", true); dessiner(); return; }
+    if (dist(etat.echA, p) < 5) return;
+    etat.echelle = { a: etat.echA, b: p }; etat.echA = null; etat.mode = 'aucun';
+    if (!longueurEtalon()) {
+      consigne('Étalon tracé : saisissez sa <b>longueur</b>, en mètres, dans le panneau <i>Paramètres</i>.', true);
+      $('longueur').parentElement.classList.add('alerte'); $('longueur').focus();
+    } else consigne('Étalon tracé.');
+  } else if (etat.mode === 'pointer') {
+    if (etat.relatif && !etat.ref) { etat.ref = p; consigne("Origine relative placée. Touchez maintenant l'objet.", true); dessiner(); return; }
+    etat.historique.push([etat.image, etat.points.get(etat.image) || null]);
+    etat.points.set(etat.image, { x: p.x, y: p.y, ref: etat.relatif ? etat.ref : null });
+    etat.ref = null;
+    const suivante = etat.image + etat.pas;
+    if (suivante <= etat.nImages - 1) allerA(suivante);
+    else consigne('Dernière image atteinte : touchez <i>Terminer la sélection manuelle</i>.', true);
+  }
+  majModeBoutons(); majTout();
+}
+
+// ---------------------------------------------------------------- Paramètres
+function longueurEtalon() { const v = nombre($('longueur').value); return v && v > 0 ? v : null; }
+function changerMode(m) {
+  if (!video) { consigne('Ouvrez d\'abord une séquence vidéo avec <i>Fichiers</i>.'); return; }
+  etat.mode = etat.mode === m ? 'aucun' : m;
+  etat.echA = null; etat.ref = null;
+  const textes = {
+    origine: TP === 12 ? "Touchez l'endroit choisi pour origine (la position de la balle au lâcher, par exemple)." : "Touchez l'endroit choisi pour origine (la surface de l'eau, par exemple).",
+    echelle: "Touchez l'origine de l'étalon, puis sa fin. Glissez le doigt en regardant le ZOOM : le repère est posé quand vous relâchez.",
+    pointer: etat.relatif
+      ? "Pour chaque image : touchez d'abord l'origine relative (« Réf. »), puis l'objet. L'image suivante s'affiche seule."
+      : "Touchez l'objet : le point est marqué et la séquence avance. Touchez <i>Terminer la sélection manuelle</i> pour arrêter.",
+    aucun: etat.points.size ? 'Sélection manuelle terminée.' : '',
+  };
+  consigne(textes[etat.mode], etat.mode !== 'aucun');
+  majModeBoutons(); dessiner();
+}
+function majModeBoutons() {
+  const p = etat.mode === 'pointer';
+  $('bPointer').textContent = p ? 'Terminer la sélection manuelle' : 'Sélection manuelle des points';
+  $('bPointer').setAttribute('aria-pressed', String(p));
+  $('bOrigine').setAttribute('aria-pressed', String(etat.mode === 'origine'));
+  $('bEchelle').setAttribute('aria-pressed', String(etat.mode === 'echelle'));
+  // comme dans Latis Pro : origine et étalon grisés pendant la sélection manuelle
+  $('bOrigine').disabled = p; $('bEchelle').disabled = p;
+  if (scene) scene.classList.toggle('vise', etat.mode !== 'aucun');
+}
+$('bOrigine').addEventListener('click', () => changerMode('origine'));
+$('bEchelle').addEventListener('click', () => changerMode('echelle'));
+$('bPointer').addEventListener('click', () => changerMode('pointer'));
+$('longueur').addEventListener('input', () => { $('longueur').parentElement.classList.remove('alerte'); majTout(); });
+for (const b of document.querySelectorAll('.axe')) b.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('.axe')) x.setAttribute('aria-checked', String(x === b));
+  etat.sx = +b.dataset.sx; etat.sy = +b.dataset.sy; majTout();
+});
+for (const r of document.querySelectorAll('input[name=deplacement]')) r.addEventListener('change', () => {
+  etat.relatif = document.querySelector('input[name=deplacement]:checked').value === 'relatif'; etat.ref = null;
+  if (etat.mode === 'pointer') changerMode('pointer'), changerMode('pointer');
+  majTout();
+});
+$('pas').addEventListener('change', () => { etat.pas = +$('pas').value; majTout(); });
+$('bAnnuler').addEventListener('click', () => {
+  const h = etat.historique.pop();
+  if (!h) return;
+  const [k, ancien] = h;
+  if (ancien) etat.points.set(k, ancien); else etat.points.delete(k);
+  allerA(k); majTout();
+});
+$('bEffacer').addEventListener('click', () => {
+  if (!video || !confirm('Nouvelle étude : effacer les points, l\'origine et l\'étalon ?')) return;
+  reinitialiser(); $('longueur').value = ''; majTout(); consigne('Nouvelle étude.');
+});
+window.addEventListener('beforeunload', (e) => { if (etat.points.size) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------------------------------------------------------------- courbes Mouvement X, Mouvement Y
+function mesures() {
+  const L = longueurEtalon();
+  const s = etat.echelle && L ? dist(etat.echelle.a, etat.echelle.b) / L : null;   // pixels par mètre
+  const imgs = [...etat.points.keys()].sort((a, b) => a - b);
+  const ecarts = imgs.slice(1).map((k, i) => k - imgs[i]);
+  const usuel = ecarts.length ? modeStat(ecarts) : null;
+  return imgs.map((k, i) => {
+    const p = etat.points.get(k);
+    const O = p.ref || etat.origine;
+    return {
+      image: k, t: tDe(k),
+      x: s && O ? etat.sx * (p.x - O.x) / s : null,
+      y: s && O ? etat.sy * (O.y - p.y) / s : null,
+      saut: i > 0 && usuel != null && ecarts[i - 1] !== usuel,
+    };
+  });
+}
+function modeStat(l) { const c = new Map(); for (const v of l) c.set(v, (c.get(v) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0][0]; }
+function decT() { const dt = etat.pas / etat.fps; return Math.abs(Math.round(dt * 1000) - dt * 1000) < 1e-6 ? 3 : 4; }
+
+function tableHTML(m, sep) {
+  if (!m.length) return '<p class="vide-mes">Aucun point pour l\'instant.</p>';
+  const d = decT();
+  let h = '<table class="mes"><thead><tr><th scope="col">Temps (s)</th><th scope="col">Mouvement X (m)</th><th scope="col">Mouvement Y (m)</th></tr></thead><tbody>';
+  for (const r of m) {
+    h += '<tr' + (r.image === etat.image ? ' class="courant"' : '') + '><td' + (r.saut ? ' class="saut" title="Écart inhabituel avec l\'image pointée précédente"' : '') + '>' + (r.saut ? '⚠ ' : '') + fmt(r.t, d, sep) + '</td><td>' + fmt(r.x, 3, sep) + '</td><td>' + fmt(r.y, 3, sep) + '</td></tr>';
+  }
+  return h + '</tbody></table>';
+}
+
+function majTout() {
+  const m = mesures();
+  $('tableZone').innerHTML = tableHTML(m, $('point').checked ? '.' : ',');
+  $('tablePy').innerHTML = tableHTML(m, '.');
+  const n = etat.points.size;
+  $('nbPoints').textContent = n + (n > 1 ? ' points' : ' point');
+  $('nbPoints').className = n > 25 ? 'attention' : '';
+  const sauts = m.filter((r) => r.saut).length;
+  const manque = [];
+  if (!etat.origine) manque.push("l'origine");
+  if (!etat.echelle) manque.push("l'étalon"); else if (!longueurEtalon()) manque.push("la longueur de l'étalon");
+  $('exportNote').textContent = n && manque.length ? 'Il manque ' + manque.join(', ') + ' : Mouvement X et Mouvement Y ne sont pas encore calculés.'
+    : sauts ? '⚠ ' + sauts + ' écart' + (sauts > 1 ? 's' : '') + ' inhabituel' + (sauts > 1 ? 's' : '') + ' entre deux images pointées : la durée entre deux points n\'est pas constante.' : '';
+  $('exportNote').classList.toggle('attention', !!(sauts || manque.length));
+  majLecture(); dessiner();
+}
+$('point').addEventListener('change', majTout);
+
+// ---------------------------------------------------------------- exports
+function telecharger(nom, contenu, type) {
+  const url = URL.createObjectURL(contenu instanceof Blob ? contenu : new Blob([contenu], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = nom; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function pretes() {
+  const m = mesures();
+  if (!m.length) { $('exportNote').textContent = 'Rien à exporter : pointez d\'abord.'; return null; }
+  if (m[0].x == null) { $('exportNote').textContent = "Étalonnage incomplet (origine, étalon et sa longueur) : Mouvement X et Mouvement Y ne sont pas encore calculés."; return null; }
+  return m;
+}
+const COURBES = { 'Mouvement X': 'x', 'Mouvement Y': 'y' };
+function texteMesures(m, courbes, sepCol, sepDec) {
+  const l = [['Temps', ...courbes].join(sepCol)];
+  for (const r of m) l.push([fmt(r.t, 4, sepDec), ...courbes.map((c) => fmt(r[COURBES[c]], 4, sepDec))].join(sepCol));
+  return l.join('\r\n') + '\r\n';
+}
+// boîte « Export de courbes » de Latis Pro
+let aExporter = [];
+function majDialogue() {
+  const dispo = Object.keys(COURBES).filter((c) => !aExporter.includes(c));
+  const remplir = (zone, liste, versExport) => {
+    $(zone).textContent = '';
+    for (const c of liste) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+      b.addEventListener('click', () => { aExporter = versExport ? [...aExporter, c] : aExporter.filter((x) => x !== c); majDialogue(); });
+      $(zone).append(b);
+    }
+  };
+  remplir('dispo', dispo, true); remplir('aExporter', aExporter, false);
+  const csv = document.querySelector('input[name=format]:checked').value === 'csv';
+  $('sepDec').disabled = csv; $('sepCol').disabled = csv;
+}
+$('bExport').addEventListener('click', () => { if (!pretes()) return; majDialogue(); $('dlgExport').hidden = false; $('bValider').focus(); });
+$('bToutes').addEventListener('click', () => { aExporter = Object.keys(COURBES); majDialogue(); });
+$('bAucune').addEventListener('click', () => { aExporter = []; majDialogue(); });
+for (const r of document.querySelectorAll('input[name=format]')) r.addEventListener('change', majDialogue);
+$('bAnnulerExport').addEventListener('click', () => { $('dlgExport').hidden = true; });
+$('bValider').addEventListener('click', () => {
+  const m = pretes(); if (!m) return;
+  if (!aExporter.length) { $('dlgNote').textContent = 'Aucune courbe à exporter : touchez Mouvement X ou Mouvement Y.'; return; }
+  const csv = document.querySelector('input[name=format]:checked').value === 'csv';
+  const nom = ($('nomFichier').value.trim().replace(/\.(csv|txt)$/i, '') || 'data').replace(/[\\/:*?"<>|]/g, '_');
+  // CSV : format normalisé (virgule entre les données, point décimal) ; TXT : séparateurs choisis
+  const texte = csv ? texteMesures(m, aExporter, ',', '.') : texteMesures(m, aExporter, $('sepCol').value, $('sepDec').value);
+  telecharger(nom + (csv ? '.csv' : '.txt'), texte, csv ? 'text/csv' : 'text/plain');
+  $('dlgExport').hidden = true;
+  $('exportNote').textContent = 'Fichier ' + nom + (csv ? '.csv' : '.txt') + ' exporté.';
+});
+$('bCopier').addEventListener('click', async () => {
+  const m = pretes(); if (!m) return;
+  try { await navigator.clipboard.writeText(texteMesures(m, Object.keys(COURBES), '\t', ',')); $('exportNote').textContent = 'Copié : collez dans la première cellule du tableur.'; }
+  catch (e) { $('exportNote').textContent = 'La copie a été refusée par le navigateur : utilisez Exportation….'; }
+});
+$('bImage').addEventListener('click', () => {
+  if (!video) return;
+  const c = document.createElement('canvas'); c.width = calque.width; c.height = calque.height;
+  const k = c.getContext('2d');
+  try { k.drawImage(sourceImage(), 0, 0, c.width, c.height); } catch (e) { /* sans l'image de fond */ }
+  k.drawImage(calque, 0, 0);
+  c.toBlob((b) => b && telecharger('pointage.png', b), 'image/png');
+});
+
+/* =====================================================================================
+   TEST DE POSITIONNEMENT (8 questions, inspirées des niveaux 1 à 3 du parcours Python)
+   ===================================================================================== */
+const QUESTIONS = [
+  { q: 'Qu\'affiche ce programme ?', code: "y = [0.52, 0.47, 0.40]\nprint(y[1])", opts: ['0.52', '0.47', '0.40', 'y[1]', 'IndexError', '[0.52, 0.47]'], bonne: 1,
+    expl: 'Les indices commencent à 0 : y[0] vaut 0.52, y[1] vaut 0.47.' },
+  { q: 'Que vaut len(t) ?', code: "t = [0.0, 0.04, 0.08, 0.12]", opts: ['3', '4', '0.12', '5', '0.24', 'une erreur'], bonne: 1,
+    expl: 'len donne le nombre de valeurs de la liste : 4.' },
+  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\ny = np.array([1.0, 2.0])\nprint(2 * y)", opts: ['[2. 4.]', '[1.0, 2.0, 1.0, 2.0]', '[2. 2.]', '6.0', '[1. 2. 1. 2.]', 'une erreur'], bonne: 0,
+    expl: 'Un calcul sur un tableau numpy porte sur chaque valeur. Avec une liste, 2 * y aurait répété la liste.' },
+  { q: 'Quelle ligne trace y en fonction de t, avec des points non reliés ?', code: null, opts: ["plt.plot(t, y, 'o')", "plt.plot(y, t, 'o')", 'plt.plot(t, y)', "plt.plot(t; y; 'o')", "plt.show(t, y, 'o')", "plot(t, y, 'o')"], bonne: 0,
+    expl: "plt.plot(abscisses, ordonnées, style) : t d'abord, y ensuite ; le style 'o' (ou '+') dessine des points sans les relier." },
+  { q: 'Qu\'affiche ce programme ?', code: "v = []\nfor i in range(3):\n    v.append(2 * i)\nprint(v)", opts: ['[2, 4, 6]', '[0, 2, 4]', '[0, 2, 4, 6]', '4', '[0, 1, 2]', 'une erreur'], bonne: 1,
+    expl: 'range(3) donne 0, 1, 2 ; on ajoute 2 × i à chaque tour : [0, 2, 4].' },
+  { q: 'La liste y contient 10 positions. Combien de valeurs contient vy à la fin ?', code: "vy = []\nfor i in range(len(y) - 1):\n    vy.append((y[i + 1] - y[i]) / dt)", opts: ['10', '9', '8', '11', '1', 'une erreur'], bonne: 1,
+    expl: 'range(9) donne 9 tours : une vitesse par intervalle entre deux positions, soit une de moins que de positions.' },
+  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\ny = np.array([5, 7, 10, 14])\nprint(y[1:] - y[:-1])", opts: ['[2 3 4]', '[7 10 14]', '[2 3 4 14]', '[-2 -3 -4]', '9', 'une erreur'], bonne: 0,
+    expl: 'y[1:] vaut [7 10 14] et y[:-1] vaut [5 7 10] : leur différence donne les écarts successifs [2 3 4].' },
+  { q: 'Qu\'affiche ce programme ?', code: "import numpy as np\nm = 0.1\nv = np.array([1.0, 2.0])\nprint(0.5 * m * v ** 2)", opts: ['[0.05 0.2 ]', '[0.1 0.2]', '[0.05 0.1 ]', '0.25', '[0.025 0.1 ]', 'une erreur'], bonne: 0,
+    expl: 'v ** 2 vaut [1. 4.] ; multiplié par 0,5 × 0,1 = 0,05, cela donne [0.05 0.2] : deux énergies cinétiques d\'un coup.' },
+];
+let numQ = 0, score = 0;
+const NIVEAUX = {
+  ece: { titre: 'Niveau ECE', badge: 'attendu à l\'ECE', texte: 'Listes et boucles : le programme est presque complet, vous écrivez les formules.' },
+  confirme: { titre: 'Niveau confirmé', badge: 'dans le programme', texte: 'numpy, tranches, méthode centrée, vecteurs : davantage de code à écrire.' },
+  audela: { titre: 'Au-delà du programme', badge: 'hors programme', texte: 'Fonctions, sous-figures, modèle parabolique, force de l\'eau : attendus du supérieur.' },
+};
+function afficherQuestion() {
+  const Q = QUESTIONS[numQ], z = $('testQuestion');
+  z.innerHTML = '';
+  const p = (cl, t) => { const e = document.createElement('p'); e.className = cl; e.textContent = t; return e; };
+  z.append(p('q-num', 'Question ' + (numQ + 1) + ' / ' + QUESTIONS.length), p('q-texte', Q.q));
+  if (Q.code) { const pre = document.createElement('pre'); pre.textContent = Q.code; z.append(pre); }
+  const opts = document.createElement('div'); opts.className = 'opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', 'Réponses possibles');
+  Q.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = o;
+    b.addEventListener('click', () => repondre(i, opts));
+    opts.append(b);
+  });
+  z.append(opts);
+  opts.querySelector('button').focus({ preventScroll: true });
+}
+function repondre(i, opts) {
+  const Q = QUESTIONS[numQ];
+  const boutons = [...opts.querySelectorAll('button')];
+  boutons.forEach((b, j) => { b.disabled = true; if (j === Q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux'); });
+  if (i === Q.bonne) score++;
+  const z = $('testQuestion');
+  const ex = document.createElement('p'); ex.className = 'expl'; ex.setAttribute('role', 'status');
+  ex.textContent = (i === Q.bonne ? 'Juste. ' : 'Pas tout à fait. ') + Q.expl;
+  const suite = document.createElement('button'); suite.type = 'button'; suite.className = 'btn prim'; suite.style.marginTop = '12px';
+  suite.textContent = numQ < QUESTIONS.length - 1 ? 'Question suivante' : 'Voir mon niveau';
+  suite.addEventListener('click', () => { numQ++; if (numQ < QUESTIONS.length) afficherQuestion(); else bilan(); });
+  z.append(ex, suite);
+  suite.focus({ preventScroll: true });
+}
+function bilan() {
+  $('testQuestion').hidden = true;
+  const reco = score >= 7 ? 'audela' : score >= 5 ? 'confirme' : 'ece';
+  const z = $('testBilan'); z.hidden = false; z.innerHTML = '';
+  const t = document.createElement('p'); t.style.margin = '0';
+  t.innerHTML = '<b>' + score + ' / ' + QUESTIONS.length + '.</b> Niveau conseillé : <b>' + NIVEAUX[reco].titre.toLowerCase() + '</b>. Vous pouvez en choisir un autre ; le niveau ECE reste la base attendue de tous.';
+  const grille = document.createElement('div'); grille.className = 'niveaux';
+  for (const [cle, n] of Object.entries(NIVEAUX)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'carte-niv ' + cle + (cle === reco ? ' reco' : '');
+    b.dataset.niveau = cle; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span class="badge"></span><b></b><span></span>';
+    b.children[0].textContent = n.badge; b.children[1].textContent = n.titre; b.children[2].textContent = n.texte;
+    b.addEventListener('click', () => ouvrirNiveau(cle));
+    grille.append(b);
+  }
+  const refaire = document.createElement('button'); refaire.type = 'button'; refaire.className = 'btn'; refaire.style.marginTop = '12px'; refaire.textContent = '↺ Refaire le test';
+  refaire.addEventListener('click', () => { numQ = 0; score = 0; z.hidden = true; $('testQuestion').hidden = false; afficherQuestion(); });
+  z.append(t, grille, refaire);
+  ouvrirNiveau(reco);
+}
+$('bTest').addEventListener('click', () => { $('testAccueil').hidden = true; $('testQuestion').hidden = false; numQ = 0; score = 0; afficherQuestion(); });
+
+// Le moteur Python (parcours.js : Pyodide dans un worker) n'est chargé qu'ici, au premier niveau ouvert :
+// le pointage seul ne télécharge rien.
+let moteur = null;
+function ouvrirNiveau(cle) {
+  $('zonePython').hidden = false;
+  for (const n of Object.keys(NIVEAUX)) $('niv-' + n).hidden = n !== cle;
+  for (const b of document.querySelectorAll('.carte-niv')) b.setAttribute('aria-pressed', String(b.dataset.niveau === cle));
+  if (!moteur) moteur = import('../python/parcours.js').catch(() => {
+    document.querySelector('.pp-statut').textContent = "Python n'a pas pu se charger. Rechargez la page.";
+  });
+  // éditeurs créés pendant que le niveau était masqué : leur demander de se remesurer
+  moteur.then(() => requestAnimationFrame(() => {
+    for (const b of document.querySelectorAll('#niv-' + cle + ' .py')) if (b.ppVue) b.ppVue.requestMeasure();
+  }));
+}
+</script>
+</body>
+</html>

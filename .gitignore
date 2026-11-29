@@ -21,3 +21,6 @@ outils/python/audit/
 
 # Captures du banc de l'animation radioactivité (tests/captures.py)
 outils/radioactivite/tests/captures/
+
+# Captures du banc du pointage vidéo (outils/pointage/essai/banc.py)
+outils/pointage/essai/captures/

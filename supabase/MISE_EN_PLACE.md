@@ -148,6 +148,19 @@ Règles posées par la base :
 
 Fin d'année : `delete from public.messages_gestion; delete from public.demandes_suppression;`.
 
+## 12. Vidéos de secours des TP, ouvertes à une heure choisie (décembre 2026)
+
+Uniquement des ajouts. Suppose les étapes 7 (`ma_classe()`), 8 (`mes_classes_prof()`) et 11 (gestionnaire) faites.
+
+1. **SQL Editor → New query** : collez `supabase/migrations/009_ressources_tp.sql`, puis **Run**. La migration peut être relancée sans dommage.
+   - Elle programme pour la classe `B1_T_3_PH-CH_VANHOORDE` : vidéo du TP11 le **mercredi 2 décembre 2026 à 8 h 45**, vidéo du TP12 le **mercredi 9 décembre 2026 à 8 h 45** (sans écraser une heure déjà réglée).
+2. Vérification : `select classe, ressource, ouverte_a from public.ressources_tp;` → deux lignes.
+3. **À coller avant la séance du TP11** : sans la migration, la vidéo de secours reste grisée pour les élèves. Sas : *Fichiers* → *Code du professeur…* l'ouvre sur une tablette, même sans connexion ; l'enseignant connecté la voit toujours.
+
+Ensuite, Tableau de bord → « Vidéos de secours des TP » : pour chaque classe, *Programmer* (date et heure), *Ouvrir maintenant*, *Fermer*. L'élève doit être **connecté à Résonance** sur la tablette pour que l'outil connaisse sa classe. Verrou pédagogique seulement : les vidéos sont dans le dépôt public.
+
+Fin d'année : `delete from public.ressources_tp;`.
+
 ## Où sont les données
 
 | Donnée | Emplacement |

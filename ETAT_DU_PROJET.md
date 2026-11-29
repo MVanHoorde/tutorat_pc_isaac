@@ -32,6 +32,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 | `supabase/migrations/` | Modifications de la base à coller dans Supabase, dans l'ordre |
 | `participation.js` | Rubrique Participation (onglets Participation et Dépôts bonus) : chiffrement de bout en bout, liens noms ↔ comptes, envoi des séances, réception des relevés, suivi par période, Bilan de période (prise de notes, tutorat, export, clôture), dépôts |
 | `supabase/migrations/004_participation.sql` | Tables de la participation et des dépôts, stockage `depots` |
+| `supabase/migrations/009_ressources_tp.sql` | Table `ressources_tp` (classe, ressource, heure d'ouverture) : vidéos de secours du pointage vidéo ; l'enseignant règle ses classes, l'élève lit la sienne. Programme le TP11 (2/12/2026) et le TP12 (9/12/2026) à 8 h 45 pour B1_T_3 |
 | `supabase/migrations/005_python.sql` | Table `python_reussites` (compte, niveau, exercice, date ; jamais le code) ; l'enseignant ne lit que ses classes |
 | `supabase/migrations/007_periodes.sql` | Périodes de participation (`periodes`, une ouverte par classe), suivi par élève et par période, prise de notes et curseur du tutorat ; dépôts à 0 · 0,5 · 1 · 1,5 ; plafond de 2 points de signalements par période ; `bilan_classe()` (enseignant), `mon_bilan()` (élève, notes cachées avant la clôture), `cloturer_periode()` |
 | `supabase/migrations/006_signalements.sql` | Table `signalements` (« J'ai vu un bug ») : l'élève écrit les siens sans les relire, vingt par jour au plus ; l'enseignant lit, traite, supprime ceux de ses classes ; +0,5 réservé aux terminales ; deux fonctions rendent à l'élève ses bonus non vus |
@@ -39,6 +40,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 | `outils/python/` | Parcours Python de terminale (rubrique Outils) : `index.html` (les 5 niveaux), `niveau-1.html` à `niveau-5.html` (le 3 se génère depuis `sources/niveau-3/`), moteur `parcours.js` + `py-worker.js` + `py-prelude.py`, `parcours.css`, `polices/` auto-hébergées, `fiches/` (mémos PDF), `PARCOURS.md` (structure des niveaux), `A-VALIDER.md` (points de fond à trancher), `progression-resonance.js` (enregistre les réussites de l'élève connecté) |
 | `outils/radioactivite/` | Animation « Radioactivité » (terminale) : décroissance, expérience t½ et N₀, équations de transformation (tables du LNHB), radioprotection, missions. Page autonome, sans compte ni serveur ; `PASSATION.md` (historique, sources, règles), `tests/captures.py` (captures Playwright, sorties ignorées par Git) |
 | `outils/titrage/` | Labo de titrage (terminale) : paillasse, courbes pH = f(V) et σ = f(V), vue microscopique ; onglets Labo libre, TP9 (pH-métrie, vinaigre : tangentes, dérivée) et TP10 (conductimétrie, déboucheur : deux droites). Page autonome, sans compte ni serveur ; `PASSATION.md` (origine, règles, valeurs calées sur les corrigés), `docs/` (dossier de conception d'origine) |
+| `outils/pointage/` | Pointage vidéo des TP11 et TP12 (terminale), fenêtre calquée sur Latis Pro : vidéo filmée (réduite en images 720p si plus lourde) ou de secours (`tp11-plongeon.mp4`, `tp12-chute-parabolique.mp4` © Eurosmart, publiée sur décision de M. Van Hoorde), ouverte à l'heure réglée dans le Tableau de bord (migration 009) ; exports ; test de 8 questions puis Python à trois niveaux par TP, moteur du parcours Python. `PASSATION.md`, `essai/` (vidéo simulée, banc Playwright) |
 | `vendor/pyodide/`, `vendor/codemirror/`, `vendor/katex/` | Python dans le navigateur (Pyodide 314.0.7 : numpy, matplotlib, friendly-traceback), l'éditeur de code et le rendu des formules LaTeX (KaTeX 0.18.9, chargé seulement sur une page qui porte une formule), auto-hébergés ; voir leur `LISEZMOI.md` |
 | `.gitignore` | Bloque PDF, Excel, CSV et JSON : aucune donnée d'élève ne doit arriver sur le dépôt public. Exceptions, par leur propre `.gitignore` : `outils/python/fiches/*.pdf` et `vendor/pyodide/pyodide-lock.json` |
 | `ETAT_DU_PROJET.md` | Ce fichier |
@@ -140,6 +142,10 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
   - TP9 : vinaigre dilué 10 fois, soude 0,10 mol·L⁻¹, phénolphtaléine ; méthode des tangentes et courbe dérivée sur la courbe de l'élève (V_E ≈ 13,3 mL, pH_E ≈ 8,4, comme le corrigé).
   - TP10 : déboucheur dilué 50 fois, HCl 5,00×10⁻² mol·L⁻¹, σ en mS·cm⁻¹ ; deux droites de régression et leur intersection (9,6 mL, comme le corrigé).
 
+- **Pointage vidéo** (29/11/2026), dans Outils → « Pointage vidéo », pour le TP11 (analyse d'un plongeon). Premier jet, à auditer (`outils/pointage/PASSATION.md`).
+  - Vidéo filmée avec la tablette ou vidéo de secours du TP (Playmobil dans une éprouvette, 30 images/s) ; étalon, origine, sens de l'axe y, t = 0, pointage image par image avec loupe ; tableau, `data.csv` (Python), CSV et copie pour le tableur, image des pointés.
+  - Partie Python : test de 8 questions (parcours Python, niveaux 1 à 3), puis programmes à compléter par partie du TP, en trois niveaux ; l'élève recopie lui-même ses mesures dans les listes. Moteur, éditeur et vérifications du parcours Python, chargés seulement à l'ouverture d'un niveau.
+
 - **Animation « Radioactivité »** (24/11/2026), dans Outils → « Radioactivité ». Prototype v0.3 de M. Van Hoorde, repris en v0.4 (détail dans `outils/radioactivite/PASSATION.md`).
   - Décroissance : t½ affichée seulement au bouton « Afficher t½ », avec la construction graphique depuis N₀/2 ; « Garder la courbe » et courbe N/N₀ pour montrer que t½ ne dépend pas de N₀.
   - Équation de transformation (α, β⁻, β⁺, γ, capture électronique) et bilan de conservation pour chaque nucléide et chaque source ; fluor 18 ajouté pour le β⁺.
@@ -210,12 +216,15 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 - [ ] Mise à jour de Pyodide : changer aussi `VERSION_VENDOR` dans `sw.js`, sinon les appareils gardent l'ancienne version en cache.
 - [ ] RGPD : supabase-js et le lecteur Excel viennent encore d'un CDN (jsdelivr), qui voit l'adresse IP ; à auto-héberger dans `vendor/`.
 - [ ] Gestion entre collègues : coller la migration `008` (étape 11 de `supabase/MISE_EN_PLACE.md`), vérifier que votre compte est inscrit gestionnaire, publier Résonance, puis demander à la collègue de cocher ses comptes en double.
+- [ ] **Avant le 2/12/2026** : coller `supabase/migrations/009_ressources_tp.sql` (étape 12 de `supabase/MISE_EN_PLACE.md`) ; sans elle, la vidéo de secours reste fermée aux élèves.
+- [ ] Pointage vidéo : auditer l'outil et trancher `outils/pointage/PASSATION.md` (« À valider »), dont la longueur de référence pour étalonner la vidéo de secours.
 - [ ] Labo de titrage : relire les choix faits sans vous (`outils/titrage/PASSATION.md`, « À valider »), dont C₀ = 2,45 mol·L⁻¹ au TP10 et les outils d'exploitation visibles pendant un TP noté.
 - [ ] Radioactivité : valider les données de `outils/radioactivite/PASSATION.md` (points ouverts du §7), dont le passage de toutes les demi-vies au LNHB.
 - [ ] Boîte à cartes : `supabase functions deploy pont-resonance --no-verify-jwt` depuis `Site-Web-Portfolio/` (pas d'ici : autre projet), publier Leitner puis Résonance, puis la section I de `docs/plan-test-refonte.md`.
 
 ## Journal
 
+- **29/11/2026** — Pointage vidéo dans Outils (`outils/pointage/`) : TP11 et TP12, fenêtre calquée sur Latis Pro, réduction des vidéos lourdes, Python à trois niveaux ; vidéos de secours ouvertes depuis le Tableau de bord (migration 009, à coller avant le 2/12).
 - **28/11/2026** — Signalement du parcours Python (niveau 1, exercice 6.1) : la question 3 dit comment écrire ± sans clavier (le copier, ou écrire `+/-`, déjà accepté par la vérification).
 - **26/11/2026** — Labo de titrage dans Outils (`outils/titrage/`) : labo libre, TP9 pH-métrie, TP10 conductimétrie.
 - **25/11/2026** — Radioactivité : z-score de l'Expérience retiré.
