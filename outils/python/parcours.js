@@ -287,6 +287,27 @@ function deverrouillerSolutions(exo) {
   }
 }
 
+// ---------------------------------------------------------------- enregistrement d'une figure
+// Sur tablette ou téléphone : feuille de partage (« Enregistrer l'image » → Photos, ou Fichiers),
+// plus simple pour l'insérer dans un compte rendu. Ailleurs (ou si le partage est refusé) :
+// téléchargement classique du PNG. Rien ne quitte l'appareil sans le geste de l'élève.
+async function enregistrerFigure(blob, nom) {
+  const tactile = window.matchMedia?.('(pointer: coarse)').matches;
+  if (tactile && navigator.canShare) {
+    const fichier = new File([blob], nom, { type: 'image/png' });
+    if (navigator.canShare({ files: [fichier] })) {
+      try { await navigator.share({ files: [fichier], title: nom }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: nom });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 // ---------------------------------------------------------------- rendu commun d'une sortie
 class Sortie {
   constructor(zone) { this.zone = zone; this.flux = null; }
@@ -309,11 +330,23 @@ class Sortie {
   }
   retirerTemporaires() { for (const p of this.zone.querySelectorAll('.temporaire')) p.remove(); }
   figure(buffer, largeur, hauteur) {
-    const url = URL.createObjectURL(new Blob([buffer], { type: 'image/png' }));
+    const blob = new Blob([buffer], { type: 'image/png' });
+    const url = URL.createObjectURL(blob);
     // PNG en dpi 200 : affiché à la moitié de sa taille en pixels pour rester net sur Retina
     const img = el('img', { class: 'py-figure', src: url, alt: 'Figure tracée par le programme', width: Math.round(largeur / 2), height: Math.round(hauteur / 2) });
     img.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
     this.zone.append(img);
+    // Export de la figure (PNG) : seulement sur les pages qui le demandent (<body data-export-figures>),
+    // l'outil de pointage vidéo des TP. Nom du fichier : data-nom-figures de l'exercice, sinon son id.
+    if (document.body.hasAttribute('data-export-figures')) {
+      const n = this.zone.querySelectorAll('.py-figure').length;
+      const exo = this.zone.closest('.exo');
+      const base = exo?.dataset.nomFigures || exo?.id || 'figure';
+      const nom = base + '-figure' + n + '.png';
+      const bouton = el('button', { type: 'button', class: 'pp-btn discret petit py-export-figure', text: '💾 Enregistrer la figure ' + n + ' (image)' });
+      bouton.addEventListener('click', () => enregistrerFigure(blob, nom));
+      this.zone.append(bouton);
+    }
     this.flux = null;
     this.defiler();
   }

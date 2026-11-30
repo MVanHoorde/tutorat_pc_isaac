@@ -38,6 +38,10 @@ en sous-figures au niveau « au-delà »). Toute modification de l'un se reporte
   *🔓 Valider l'étape (code du professeur)* ; elle commence par le code validé de l'élève (plus de recopie). Moteur :
   `bloc.ppDefinirDepart(code)` ajouté à `../python/parcours.js` (cible de « ↺ Code de départ »).
 - **Plus aucune solution** affichée ; les indices et l'*Aide* ne donnent jamais de code : l'élève vient chercher le professeur.
+- **Figures à enregistrer** (30/11/2026, demande de M. Van Hoorde) : sous chaque figure tracée par le programme, bouton
+  *💾 Enregistrer la figure n (image)* : PNG de 200 dpi, nommé `TP11-etape6-figure1.png`. Sur tablette, feuille de partage
+  (« Enregistrer l'image » → Photos, ou Fichiers) ; sur ordinateur, téléchargement. Réglage dans `../python/parcours.js`,
+  activé par `<body data-export-figures>` : le parcours Python n'est pas touché.
 - **Mesures à côté du programme** : bouton *📋 Mesures* (bas gauche), panneau à droite (ou en bas sur téléphone),
   *Programme en grand* / *Mesures en grand*.
 - **Questions numérotées Q1, Q2…** dans l'outil et les fiches, pour ne plus les confondre avec les étapes.

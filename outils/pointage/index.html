@@ -174,7 +174,7 @@ footer.pied{max-width:1180px;margin:0 auto;padding:18px 20px 30px;font-size:13px
 @media (max-width:600px){.tp > main{padding:6px 12px 30px}.bloc{padding:14px}.cadre{max-height:70vh}}
 </style>
 </head>
-<body class="pp tp">
+<body class="pp tp" data-export-figures>
 
 <header class="pp-head">
   <p class="pp-invite" id="inviteTP">&gt;&gt;&gt; tp11 · pointage vidéo · terminale spé PC</p>
@@ -2920,6 +2920,11 @@ const etapesDe = (niv) => [...document.querySelectorAll('#niv-' + niv + ' [data-
 const blocDe = (exo) => exo.querySelector('.py');
 const codeDe = (exo) => { const b = blocDe(exo); return b && b.ppVue ? b.ppVue.state.doc.toString() : ''; };
 const modeleDe = (exo) => exo.querySelector('textarea.py-code').value;
+// Nom des figures enregistrées (bouton « 💾 Enregistrer la figure » de parcours.js) : TP11-etape6-figure1.png
+for (const exo of document.querySelectorAll('article.etape-py')) {
+  const m = /([0-9]+)/.exec((exo.querySelector('h3') || {}).textContent.split('Étape')[1] || '');
+  exo.dataset.nomFigures = exo.id.slice(0, 4).toUpperCase() + (m ? '-etape' + m[1] : '-' + exo.dataset.etape);
+}
 function chargerMoteur() {
   if (!moteur) moteur = import('../python/parcours.js').catch(() => {
     document.querySelector('.pp-statut').textContent = "Python n'a pas pu se charger. Rechargez la page.";

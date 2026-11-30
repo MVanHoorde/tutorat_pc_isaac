@@ -362,6 +362,7 @@ body.pp .cm-content,body.pp input,body.pp textarea,body.pp [contenteditable]{-we
 .py-flux.echo{color:#3A4560}
 .py-info{margin:4px 0;color:var(--muted);font-family:var(--sans);font-size:14px;font-style:italic}
 .py-figure{display:block;max-width:100%;height:auto;margin:10px 0;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.py-export-figure{display:block;margin:-4px 0 12px;font-family:var(--sans,inherit);font-size:13px}
 .py-remarque{font-family:var(--sans);font-size:14px;margin:8px 0 0;padding:7px 11px;background:var(--ambre-wash);
   color:var(--ambre-texte);border-radius:8px;border:1px solid #EBD39A}
 
