@@ -363,6 +363,8 @@ else:
         ok("Q7 — vx et vy sont tracées : comment évolue chacune ?")
     if _derivee_ok(_ax, _vx, _dt) and _derivee_ok(_ay, _vy, _dt):
         ok("Q8 — ax et ay sont calculées : comparez-les à 0 et à g.")
+        if sum(_ay) / len(_ay) > 0:
+            indice("ay moyenne est positive, alors que la balle retombe : l'axe vertical est-il bien orienté vers le haut au pointage ?")
     else:
         indice("Q8 : ax ou ay n'est pas encore juste. Même méthode que pour la vitesse, appliquée à vx et vy.")
 '''),
