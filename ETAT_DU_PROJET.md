@@ -224,6 +224,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 
 ## Journal
 
+- **07/12/2026** — Pointage vidéo : toutes les étapes Python ouvertes au TP11 comme au TP12, sans code du professeur ; une étape pas encore commencée reprend le code de la précédente (bibliothèques et mesures comprises). TP12 : étape finale « Pour aller plus loin : une seule flèche, l'accélération moyenne », remède aux flèches d'accélération penchées (bruit du pointage divisé par dt²).
 - **30/11/2026** — Pointage vidéo : chaque figure du programme Python s'enregistre en image (PNG), bouton sous la figure.
 - **30/11/2026** — Pointage vidéo, après audit : Δt constant, travail gardé sur la tablette, TP12 fermé jusqu'au 2/12 10 h, étapes Python enchaînées et validables par le professeur, trois niveaux redéfinis, plus de solutions, mesures à côté du programme, questions Q1, Q2…
 - **29/11/2026** — Pointage vidéo dans Outils (`outils/pointage/`) : TP11 et TP12, fenêtre calquée sur Latis Pro, réduction des vidéos lourdes, Python à trois niveaux ; vidéos de secours ouvertes depuis le Tableau de bord (migration 009, à coller avant le 2/12).

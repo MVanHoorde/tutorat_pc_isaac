@@ -34,8 +34,12 @@ en sous-figures au niveau « au-delà »). Toute modification de l'un se reporte
   étape validée pré-remplit la suivante seulement si l'élève ne l'a pas modifiée ; pas d'encadré « pas de panique » ;
   **le 9/12/2026 à partir de 8 h, l'outil efface le travail du TP12 enregistré avant** (repart de zéro le jour du TP).
   Bouton *Repartir de zéro* (les deux TP). Fiche TP12 : en-tête « TP – NOTÉ », sans l'encadré du début.
-- **Étapes enchaînées** (TP11) : la suivante s'ouvre quand la précédente est validée (vérification automatique) ou par
-  *🔓 Valider l'étape (code du professeur)* ; elle commence par le code validé de l'élève (plus de recopie). Moteur :
+- **Étapes enchaînées, toutes ouvertes** (TP11 et TP12, demande du 07/12/2026 : plus de code à taper pour débloquer) :
+  une étape pas encore commencée part du code actuel de l'étape précédente, suivi de sa nouvelle partie (`chainerEtapes`) ;
+  à la validation, la suivante non modifiée reprend le code validé. *🔓 Valider l'étape* reste, facultatif.
+  TP12, étape E (07/12/2026) : une seule flèche, l'accélération moyenne. Les flèches rouges de l'étape 8 penchent,
+  voire montent : dériver deux fois divise l'erreur de pointé par dt² (2 px d'erreur → près de la moitié des flèches
+  penchées de plus de 30°). Pas de numéro de question : la fiche Word n'en a pas encore. Moteur :
   `bloc.ppDefinirDepart(code)` ajouté à `../python/parcours.js` (cible de « ↺ Code de départ »).
 - **Plus aucune solution** affichée ; les indices et l'*Aide* ne donnent jamais de code : l'élève vient chercher le professeur.
 - **Figures à enregistrer** (30/11/2026, demande de M. Van Hoorde) : sous chaque figure tracée par le programme, bouton

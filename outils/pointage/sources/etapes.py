@@ -5,8 +5,8 @@
 #   · ECE       : le programme est donné, l'élève complète les « …… » (formules, mesures) ;
 #   · confirmé  : le même programme, mais les tracés sont vides aussi (plt.plot, axes, titre) ;
 #   · au-delà   : seulement les commentaires des parties ; l'élève écrit tout.
-# Les étapes s'enchaînent : la suivante s'ouvre quand la précédente est validée (vérification automatique ou
-# code du professeur) et commence par le code validé de l'élève. Aucune solution n'est affichée ; les indices
+# Les étapes s'enchaînent, toutes ouvertes (07/12/2026) : une étape pas encore commencée part du code de la
+# précédente, et du code validé dès que la précédente est validée. Aucune solution n'est affichée ; les indices
 # ne donnent jamais de code : l'élève vient chercher le professeur.
 import pathlib, re
 from html import escape
@@ -455,6 +455,55 @@ else:
     else:
         indice("Epp n'est pas encore juste : revoyez la formule de l'énergie potentielle de pesanteur.")
 '''),
+ # Remédiation du 07/12/2026 (M. Van Hoorde) : les flèches rouges de l'étape 8 sont souvent penchées, voire vers le
+ # haut. Ce n'est pas une erreur de code : dériver deux fois divise chaque erreur de pointé par dt² (0,0016 s²).
+ dict(id='e', etape=None, titre="Pour aller plus loin : une seule flèche, l'accélération moyenne", attendus=2,
+  contexte="Le pointage n'est jamais parfait. Pour obtenir l'accélération, on dérive deux fois les positions : chaque petite erreur de pointé est divisée par <code>dt</code> × <code>dt</code> = 0,04 × 0,04 = 0,0016 s². C'est pourquoi les flèches rouges de l'étape 8 partent un peu dans tous les sens. En faisant la moyenne, ces erreurs se compensent en grande partie.",
+  questions=["Compléter <code>ax_moy</code> et <code>ay_moy</code>, exécuter.",
+             "Comparer cette flèche unique aux flèches rouges de l'étape 8 : direction, sens, valeur. Laquelle est la plus proche du vecteur champ de pesanteur ? Pourquoi ?"],
+  aide=["Une moyenne : la somme des valeurs divisée par leur nombre. L'étape 7 l'affiche déjà.",
+        "La flèche est placée au milieu de la trajectoire ; seule sa direction, son sens et sa longueur comptent."],
+  ece='''
+# ---------- Pour aller plus loin : l'accélération moyenne ----------
+ax_moy = ……    # moyenne des valeurs de la liste ax, en m/s²
+ay_moy = ……    # moyenne des valeurs de la liste ay, en m/s²
+print('accélération moyenne : ax =', round(ax_moy, 2), 'm/s² ; ay =', round(ay_moy, 2), 'm/s²')
+
+milieu = len(x) // 2
+plt.figure(figsize=(7, 5))
+plt.plot(x, y, 'k+')
+plt.quiver(x[milieu], y[milieu], ax_moy, ay_moy, color='red', angles='xy', scale_units='xy', scale=50, width=0.006)
+plt.axis('equal')
+plt.xlabel('x (m)')
+plt.ylabel('y (m)')
+plt.title('Accélération moyenne : une seule flèche')
+plt.show()''',
+  audela='''
+# ---------- Pour aller plus loin : l'accélération moyenne ----------
+# Moyennes ax_moy et ay_moy des coordonnées de l'accélération, affichées
+
+# Trajectoire et une seule flèche rouge, l'accélération moyenne, au milieu de la trajectoire
+''',
+  check='''
+_ax, _ay = _liste('ax'), _liste('ay')
+_am, _bm = _g.get('ax_moy'), _g.get('ay_moy')
+def _moy_ok(_v, _l):
+    try:
+        _m = sum(_l) / len(_l)
+        return abs(float(_v) - _m) <= 1e-6 + 1e-6 * abs(_m)
+    except Exception:
+        return False
+if not _ax or not _ay:
+    indice("Les accélérations de l'étape 7 ont disparu : revenez au code de départ.")
+elif not (_moy_ok(_am, _ax) and _moy_ok(_bm, _ay)):
+    indice("ax_moy ou ay_moy n'est pas encore juste : la somme des valeurs divisée par leur nombre.")
+else:
+    ok("Les moyennes sont calculées : comparez ay_moy à g.")
+    if _fleches() >= 1:
+        ok("La flèche moyenne est dessinée : comparez-la aux flèches rouges de l'étape 8.")
+    else:
+        indice("La flèche se dessine avec plt.quiver.")
+'''),
 ]
 
 RAPPEL = {
@@ -488,7 +537,7 @@ def etape_html(tp, e, niv):
     titre = (f'Étape {e["etape"]} – ' if e['etape'] else '') + e['titre']
     h += f'        <h3><span class="num">{num}</span> {escape(titre, quote=False)}</h3>\n'
     if e['id'] != 'a':
-        h += '        <p class="note reprise">Le programme reprend votre code validé à l\'étape précédente ; la nouvelle partie est à la suite.</p>\n'
+        h += '        <p class="note reprise">Le programme reprend votre code de l\'étape précédente ; la nouvelle partie est à la suite.</p>\n'
     if e.get('rappel'):
         h += '        ' + RAPPEL[tp] + '\n'
     if e.get('contexte'):
