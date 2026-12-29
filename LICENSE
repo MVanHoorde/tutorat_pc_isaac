@@ -1,0 +1,20 @@
+Résonance
+© 2026 Loïc Van Hoorde. Tous droits réservés.
+
+Ce dépôt est public pour permettre la mise en ligne de l'application. Cela ne
+vaut pas licence. Sauf accord écrit de l'auteur, il est interdit de copier,
+modifier, redistribuer, héberger ailleurs ou exploiter commercialement ce code
+et ces contenus, hors exceptions prévues par la loi et droits accordés aux
+utilisateurs de GitHub par ses conditions d'utilisation.
+
+L'utilisation de l'application en ligne à l'adresse fournie par l'auteur reste
+permise.
+
+Exceptions :
+- outils/titrage/ et outils/pointage/ sont diffusés sous licence CC BY-NC 4.0
+  (texte dans le fichier LICENSE de chaque dossier), hors éléments de tiers ;
+- les bibliothèques et les polices de tiers (vendor/, polices/,
+  outils/python/polices/) gardent leur propre licence.
+
+Conception, choix pédagogiques et validation : Loïc Van Hoorde. Développement
+et mise en forme assistés par Claude (Anthropic).

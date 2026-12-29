@@ -19,6 +19,7 @@ Tutorat entre pairs en physique-chimie (première et terminale spécialité), ly
 | `gestion.js` | Gestion entre collègues (enseignants) : « Mes élèves » (Masquer / À supprimer), « ⚙︎ Personnaliser l'affichage » du Tableau de bord, bouton ✉️ « Écrire à M. Van Hoorde » et ses réponses, fenêtre « ✨ Nouveautés » ; pour le gestionnaire, section « Gestion du site » (comptes à supprimer, effacement, messages) |
 | `nouveautes.js` | Les nouveautés annoncées aux enseignants à leur connexion, une fois chacune : **une édition à ajouter à chaque évolution qui les concerne** (mode d'emploi en tête du fichier) |
 | `supabase/migrations/008_gestion.sql` | Gestionnaire du site, réglages par enseignant, demandes de suppression, effacement d'un compte élève, messages ; étape 11 de `MISE_EN_PLACE.md` |
+| `LICENSE` | Droits : tous droits réservés, sauf `outils/titrage/` et `outils/pointage/` (CC BY-NC 4.0, un `LICENSE` dans chaque dossier) et les éléments de tiers |
 | `polices/` | Polices auto-hébergées (Bricolage Grotesque, IBM Plex Sans et Mono, Spectral, STIX Two Text ; licence OFL) : copie à l'identique de `outils/python/polices/`. Plus aucun appel à Google Fonts |
 | `trombi_png_vers_liste.py` | Trombinoscope en captures PNG → liste CSV à vérifier dans Excel, par l'OCR de Windows (hors ligne) ; signale les élèves déjà au registre. Lecture imparfaite : la relecture est obligatoire |
 | `analyser_trombi.py` | Relève la mise en page d'un trombinoscope PDF, avec le texte masqué par défaut |
